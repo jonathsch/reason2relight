@@ -1,0 +1,144 @@
+---
+// Method walkthrough: one card per pipeline step (still from the video's HyperFrames compositions on top, step
+// title and text below), browsed with arrows, dots, arrow keys or a swipe. Stills: public/method/*.webp, rendered by
+// pbrworld analysis/project-page-method-cards/scripts/render_method_cards.py.
+import { Icon } from "astro-icon/components";
+import { withBase } from "../lib/paths";
+
+const STEPS = [
+  {
+    img: "method/1_views.webp",
+    title: "View sampling & conversion",
+    text:
+      "We render views of the input Gaussian scene from cameras chosen greedily for coverage of an occupancy grid. " +
+      "Volumetric Gaussians are converted to planar surfels and refined against their own renders, guided by " +
+      "monocular normals, which gives clean geometry and shading normals.",
+  },
+  {
+    img: "method/2_segmentation.webp",
+    title: "Material-part segmentation",
+    text:
+      "CropFormer proposes object masks. A vision-language model audits them in one call per view and decides to keep, " +
+      "split, or flag each one, writing a text query for every part that mixes materials. A promptable segmenter " +
+      "grounds the queries, so each region holds a single material.",
+  },
+  {
+    img: "method/3_materials.webp",
+    title: "VLM material inference",
+    text:
+      "For every region, the VLM sees the full view, a numbered overlay and a crop pair, and reasons about reflection " +
+      "sharpness, highlight tint and sheen to predict its roughness and metallicity. A diffusion model supplies the " +
+      "albedo, which keeps the color and texture within each region.",
+  },
+  {
+    img: "method/4_fusion.webp",
+    title: "Multi-view material fusion",
+    text:
+      "Estimates from different views can disagree. On the fixed geometry, we optimize one set of materials per " +
+      "Gaussian against all views at once, with a learned affine leveling per region and view that absorbs " +
+      "view-specific offsets.",
+  },
+  {
+    img: "method/5_rendering.webp",
+    title: "Relighting",
+    text:
+      "We rasterize depth, shading normals and materials, shade them with a GGX metallic-roughness BRDF, and path-trace " +
+      "shadows and indirect light under new environment maps or lamps, denoised with OIDN.",
+  },
+];
+
+const arrow =
+  "absolute top-[calc(50%-1.5rem)] z-10 hidden sm:flex size-11 items-center justify-center rounded-full " +
+  "bg-amber-500 text-zinc-950 shadow-md hover:bg-amber-400 cursor-pointer transition-colors";
+---
+
+<div class="w-full" data-walk>
+  <div class="relative">
+    <button type="button" class={`${arrow} -left-5`} data-step="-1" aria-label="Previous step">
+      <Icon name="ri:arrow-left-s-line" size={26} />
+    </button>
+    <button type="button" class={`${arrow} -right-5`} data-step="1" aria-label="Next step">
+      <Icon name="ri:arrow-right-s-line" size={26} />
+    </button>
+
+    <div class="walk-viewport overflow-hidden rounded-xl bg-white dark:bg-zinc-800 shadow-sm touch-pan-y" tabindex="0" aria-roledescription="carousel" aria-label="Method walkthrough">
+      <div class="walk-track flex transition-transform duration-500 ease-out">
+        {
+          STEPS.map((s, i) => (
+            <section class="walk-card w-full shrink-0" aria-roledescription="slide" aria-label={`Step ${i + 1} of ${STEPS.length}`} aria-hidden={i !== 0 ? "true" : "false"}>
+              <img src={withBase(s.img)} alt={s.title} width="1600" height="750" loading="lazy" draggable="false" class="w-full h-auto bg-white" />
+              <div class="flex flex-col gap-2 px-6 py-5 md:px-8">
+                <h3 class="!mt-0 !text-xl text-amber-600 dark:text-amber-400">
+                  <span class="mr-2 text-zinc-400 dark:text-zinc-500 font-medium">{i + 1}</span>
+                  {s.title}
+                </h3>
+                <p class="!text-base leading-relaxed text-zinc-700 dark:text-zinc-300">{s.text}</p>
+              </div>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Step dots (with the step names on wide screens) -->
+  <div class="mt-4 flex flex-row flex-wrap justify-center gap-x-1 gap-y-2" role="tablist">
+    {
+      STEPS.map((s, i) => (
+        <button type="button" role="tab" class="walk-dot group flex items-center gap-2 rounded-full px-2.5 py-1 cursor-pointer" data-go={i} aria-selected={i === 0 ? "true" : "false"} aria-label={s.title}>
+          <span class="dot size-2.5 rounded-full bg-amber-500/30 transition-colors" />
+          <span class="hidden md:inline text-sm text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-50">{s.title}</span>
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .walk-dot[aria-selected="true"] .dot {
+    background-color: var(--color-amber-500);
+  }
+  .walk-dot[aria-selected="true"] span:last-child {
+    color: var(--color-zinc-900);
+  }
+  @media (prefers-color-scheme: dark) {
+    .walk-dot[aria-selected="true"] span:last-child {
+      color: var(--color-zinc-50);
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-walk]")) {
+    const track = root.querySelector<HTMLElement>(".walk-track")!;
+    const viewport = root.querySelector<HTMLElement>(".walk-viewport")!;
+    const cards = [...root.querySelectorAll<HTMLElement>(".walk-card")];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>(".walk-dot")];
+    let index = 0;
+
+    const go = (i: number) => {
+      index = (i + cards.length) % cards.length;
+      track.style.transform = `translateX(-${index * 100}%)`;
+      cards.forEach((c, j) => c.setAttribute("aria-hidden", String(j !== index)));
+      dots.forEach((d, j) => d.setAttribute("aria-selected", String(j === index)));
+    };
+
+    for (const b of root.querySelectorAll<HTMLButtonElement>("[data-step]"))
+      b.addEventListener("click", () => go(index + Number(b.dataset.step)));
+    for (const d of dots) d.addEventListener("click", () => go(Number(d.dataset.go)));
+    viewport.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") go(index - 1);
+      if (e.key === "ArrowRight") go(index + 1);
+    });
+
+    // Horizontal swipe on touch screens.
+    let x0: number | null = null;
+    viewport.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse") x0 = e.clientX;
+    });
+    viewport.addEventListener("pointerup", (e) => {
+      if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(index + (e.clientX < x0 ? 1 : -1));
+      x0 = null;
+    });
+  }
+</script>

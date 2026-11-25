@@ -15,6 +15,7 @@ import PbrShowcase from "../components/PbrShowcase.astro";
 import BaselineComparison from "../components/BaselineComparison.astro";
 import Tldr from "../components/Tldr.astro";
 import CopyCode from "../components/CopyCode.astro";
+import MethodWalkthrough from "../components/MethodWalkthrough.astro";
 import YouTubeVideo from "../components/YouTubeVideo.astro";
 import { youtubeLink } from "../lib/youtube";
 
@@ -61,10 +62,8 @@ export const YOUTUBE_URL = "";
 
 <Section title="Method" />
 
-{/* Replace with <Image src="method.jpg" alt="Method overview" />. */}
-<Figure>
-  <Placeholder label="Method overview figure" />
-</Figure>
+{/* Stills from the video's HyperFrames compositions (pbrworld analysis/project-page-method-cards/). */}
+<MethodWalkthrough />
 
 <div class="text-justify">
 TODO: method summary.
