@@ -1,18 +1,33 @@
 ---
+// Embedded YouTube video. `url` takes any YouTube link (watch?v=, youtu.be/, /embed/, /shorts/) or a bare
+// video id; while it is empty, a placeholder box is shown instead.
+import Placeholder from "./Placeholder.astro";
+import { youtubeId } from "../lib/youtube";
+
 interface Props {
-  videoId: string;
+  url: string;
   aspectRatio?: number;
 }
 
-const { videoId, aspectRatio = 16 / 9 } = Astro.props;
+const { url, aspectRatio = 16 / 9 } = Astro.props;
+
+const id = youtubeId(url);
 ---
 
-<div class="rounded-lg overflow-hidden w-full" style={{ aspectRatio }}>
-  <iframe
-    class="w-full h-full"
-    loading="lazy"
-    src={`https://www.youtube.com/embed/${videoId}`}
-    title="YouTube video player"
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-    allowfullscreen></iframe>
-</div>
+{
+  id ? (
+    <div class="rounded-lg overflow-hidden w-full" style={{ aspectRatio }}>
+      <iframe
+        class="w-full h-full"
+        loading="lazy"
+        src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`}
+        title="YouTube video player"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      />
+    </div>
+  ) : (
+    <Placeholder label="Video (YouTube link not set yet)" />
+  )
+}

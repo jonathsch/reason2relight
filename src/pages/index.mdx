@@ -14,6 +14,12 @@ import PbrShowcase from "../components/PbrShowcase.astro";
 import BaselineComparison from "../components/BaselineComparison.astro";
 import Tldr from "../components/Tldr.astro";
 import CopyCode from "../components/CopyCode.astro";
+import YouTubeVideo from "../components/YouTubeVideo.astro";
+import { youtubeLink } from "../lib/youtube";
+
+{/* Paste the YouTube link here (any form: youtube.com/watch?v=..., youtu.be/..., or the bare id). It feeds both
+    the "Video" button in the header and the embedded player in the Video section. */}
+export const YOUTUBE_URL = "";
 
 <Header
   title="Reason2Relight"
@@ -32,7 +38,7 @@ import CopyCode from "../components/CopyCode.astro";
   links={[
     { name: "Paper", url: "#", icon: "ri:file-pdf-2-line" },
     { name: "arXiv", url: "#", icon: "simple-icons:arxiv" },
-    { name: "Video", url: "#", icon: "ri:youtube-fill" },
+    { name: "Video", url: youtubeLink(YOUTUBE_URL), icon: "ri:youtube-fill" },
     { name: "Code", url: "#", icon: "ri:github-line" },
   ]}
 >
@@ -48,9 +54,8 @@ import CopyCode from "../components/CopyCode.astro";
 
 <Section title="Video" />
 
-{/* Replace with <YouTubeVideo videoId="..." />. */}
 <Figure>
-  <Placeholder label="Video" />
+  <YouTubeVideo url={YOUTUBE_URL} />
 </Figure>
 
 <Section title="Method" />
