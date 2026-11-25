@@ -2,7 +2,7 @@
 import "@fontsource/inter-tight/700.css";
 
 // Title text lit by a moving "point light": a warm highlight drifts across the letters on its
-// own and follows the pointer while it is over the header. Unlit letters stay dim grey.
+// own and follows the pointer while it is over the header. Unlit letters stay light grey (readable on the dark header).
 interface Props {
   text: string;
 }
@@ -30,8 +30,8 @@ const { text } = Astro.props;
       #ffffff 0%,
       #fff1cf 10%,
       #f5b86a 22%,
-      #71717a 45%,
-      #3f3f46 75%
+      #d4d4d8 45%,
+      #a1a1aa 75%
     );
     position: relative;
     display: inline-block;
