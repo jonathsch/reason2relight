@@ -1,10 +1,13 @@
 @import "tailwindcss";
-@import "@fontsource/noto-sans/400.css";
-@import "@fontsource/noto-sans/500.css";
-@import "@fontsource/noto-sans/700.css";
+@import "@fontsource/inter-tight/400.css";
+@import "@fontsource/inter-tight/500.css";
+@import "@fontsource/inter-tight/700.css";
 
+/* Keynote-style grotesque site-wide: SF Pro on Apple devices, Helvetica Neue where installed,
+   otherwise the bundled Inter Tight. */
 @theme {
-  --font-sans: "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Inter Tight", Helvetica, Arial, sans-serif;
 }
 
 @layer base {

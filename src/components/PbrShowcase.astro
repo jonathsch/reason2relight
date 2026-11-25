@@ -13,22 +13,30 @@ const BUFFERS = [
 ] as const;
 
 const seg = "pbr-btn shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1 text-sm cursor-pointer transition-colors";
-const divider = "shrink-0 self-center w-px h-4 mx-1 bg-zinc-300 dark:bg-zinc-700";
+const divider = "w-px h-4 mx-1 bg-zinc-300 dark:bg-zinc-700";
+const cell = "flex flex-nowrap items-center gap-0.5 py-1 bg-zinc-200 dark:bg-zinc-800";
+const label = "text-center text-xs text-zinc-500 dark:text-zinc-400";
 ---
 
 <figure class="pbr-showcase w-full flex flex-col items-center gap-4" data-pbr>
-  <!-- Scene selector -->
-  <div class="flex flex-row flex-wrap justify-center gap-x-6 gap-y-1 text-lg" role="tablist">
+  <!-- Scene selector: preview thumbnail + name -->
+  <div class="flex flex-row flex-wrap justify-center gap-x-4 gap-y-3" role="tablist">
     {
       data.scenes.map((s, i) => (
         <button
           type="button"
           role="tab"
-          class="pbr-scene cursor-pointer underline-offset-4"
+          class="pbr-scene group flex flex-col items-center gap-1.5 cursor-pointer"
           data-scene={i}
           aria-selected={i === 0 ? "true" : "false"}
         >
-          {s.label}
+          <img
+            src={withBase(s.input)}
+            alt=""
+            loading="lazy"
+            class="pbr-thumb w-28 aspect-[3/2] object-cover rounded-md ring-2 ring-offset-2 ring-transparent ring-offset-zinc-50 dark:ring-offset-zinc-900 opacity-60 group-hover:opacity-100 transition"
+          />
+          <span class="text-sm">{s.label}</span>
         </button>
       ))
     }
@@ -43,29 +51,40 @@ const divider = "shrink-0 self-center w-px h-4 mx-1 bg-zinc-300 dark:bg-zinc-700
       ];
       return (
         <div class="pbr-scene-panel w-full flex flex-col items-center gap-3" data-panel={i} hidden={i !== 0}>
-          <!-- One row: input | PBR buffers | relit (scrolls sideways on narrow screens) -->
+          <!-- One row: input | PBR buffers | relit, group labels underneath (scrolls sideways on narrow screens) -->
           <div class="max-w-full overflow-x-auto">
-            <div class="inline-flex flex-nowrap items-center gap-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 p-1">
-              <button type="button" class={seg} data-view="input" aria-pressed="true">
-                Input
-              </button>
-              <span class={divider} aria-hidden="true" />
-              {BUFFERS.map(([k, name]) => (
-                <button type="button" class={seg} data-view={k} aria-pressed="false">
-                  {name}
+            <div class="inline-grid grid-flow-col grid-rows-[auto_auto] gap-y-1.5">
+              <div class={`${cell} rounded-l-full pl-1`}>
+                <button type="button" class={seg} data-view="input" aria-pressed="true">
+                  Input
                 </button>
-              ))}
-              <span class={divider} aria-hidden="true" />
-              {s.relit.map((r, j) => (
-                <button type="button" class={seg} data-view={`relit_${j}`} aria-pressed="false">
-                  {r.kind === "env" && r.env ? (
-                    <img src={withBase(r.env)} alt="" class="size-3.5 rounded-full object-cover" />
-                  ) : (
-                    <Icon name="ri:lightbulb-line" size={14} />
-                  )}
-                  {r.label}
-                </button>
-              ))}
+              </div>
+              <span class={label}>Input</span>
+              <div class={cell}><span class={divider} aria-hidden="true" /></div>
+              <span />
+              <div class={cell}>
+                {BUFFERS.map(([k, name]) => (
+                  <button type="button" class={seg} data-view={k} aria-pressed="false">
+                    {name}
+                  </button>
+                ))}
+              </div>
+              <span class={label}>PBR buffers</span>
+              <div class={cell}><span class={divider} aria-hidden="true" /></div>
+              <span />
+              <div class={`${cell} rounded-r-full pr-1`}>
+                {s.relit.map((r, j) => (
+                  <button type="button" class={seg} data-view={`relit_${j}`} aria-pressed="false">
+                    {r.kind === "env" && r.env ? (
+                      <img src={withBase(r.env)} alt="" class="size-3.5 rounded-full object-cover" />
+                    ) : (
+                      <Icon name="ri:lightbulb-line" size={14} />
+                    )}
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+              <span class={label}>Relit</span>
             </div>
           </div>
 
@@ -96,13 +115,14 @@ const divider = "shrink-0 self-center w-px h-4 mx-1 bg-zinc-300 dark:bg-zinc-700
     color: var(--color-zinc-500);
   }
   .pbr-scene:hover {
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-zinc-400);
+    color: var(--color-zinc-900);
   }
   .pbr-scene[aria-selected="true"] {
     color: var(--color-zinc-900);
-    text-decoration-line: underline;
-    text-decoration-color: currentColor;
+  }
+  .pbr-scene[aria-selected="true"] .pbr-thumb {
+    opacity: 1;
+    --tw-ring-color: var(--color-zinc-900);
   }
   .pbr-btn {
     color: var(--color-zinc-600);
@@ -116,8 +136,12 @@ const divider = "shrink-0 self-center w-px h-4 mx-1 bg-zinc-300 dark:bg-zinc-700
   }
   @media (prefers-color-scheme: dark) {
     .pbr-scene[aria-selected="true"],
+    .pbr-scene:hover,
     .pbr-btn:hover {
       color: var(--color-zinc-50);
+    }
+    .pbr-scene[aria-selected="true"] .pbr-thumb {
+      --tw-ring-color: var(--color-zinc-50);
     }
     .pbr-btn {
       color: var(--color-zinc-400);
@@ -141,7 +165,7 @@ const divider = "shrink-0 self-center w-px h-4 mx-1 bg-zinc-300 dark:bg-zinc-700
       for (const b of panel.querySelectorAll<HTMLButtonElement>("[data-view]")) {
         b.setAttribute("aria-pressed", String(b.dataset.view === key));
         // Keep the active button visible when the row scrolls sideways (narrow screens).
-        if (b.dataset.view === key && b.parentElement!.parentElement!.scrollWidth > b.parentElement!.parentElement!.clientWidth)
+        if (b.dataset.view === key && b.closest(".overflow-x-auto")!.scrollWidth > b.closest(".overflow-x-auto")!.clientWidth)
           b.scrollIntoView({ block: "nearest", inline: "nearest" });
       }
       for (const img of panel.querySelectorAll<HTMLImageElement>("[data-img]")) {
