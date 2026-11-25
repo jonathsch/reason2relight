@@ -1,11 +1,11 @@
 ---
-// Baseline comparison: Ours (left) vs a baseline (right) under the same new light, split by a tilted,
+// Baseline comparison: Ours (left) vs a baseline (right) under the same new light, split by a
 // draggable divider. Data: src/data/baseline_comparison.json (written by the pbrworld export script).
 import { Icon } from "astro-icon/components";
 import data from "../data/baseline_comparison.json";
 import { withBase } from "../lib/paths";
 
-const TILT_DEG = 10;
+const TILT_DEG = 0; // > 0 tilts the divider (top leaning right)
 // Horizontal shift of the divider between the image centre and its top / bottom edge, in % of the width.
 const shift = (Math.tan((TILT_DEG * Math.PI) / 180) * (data.height / 2) / data.width) * 100;
 const groups = [...new Set(data.baselines.map((b) => b.group))];
