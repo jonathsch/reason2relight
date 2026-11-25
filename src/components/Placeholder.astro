@@ -1,0 +1,14 @@
+---
+// Grey box standing in for media that has not been added yet.
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div
+  class="w-full aspect-video rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-700 flex items-center justify-center text-zinc-500 dark:text-zinc-400 text-lg"
+>
+  {label}
+</div>

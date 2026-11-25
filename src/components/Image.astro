@@ -1,0 +1,13 @@
+---
+import { withBase } from "../lib/paths";
+
+interface Props {
+  /** Path under public/, e.g. "method.jpg". */
+  src: string;
+  alt: string;
+}
+
+const { src, alt } = Astro.props;
+---
+
+<img src={withBase(src)} alt={alt} loading="lazy" class="rounded-lg max-h-[35rem] w-max object-contain" />

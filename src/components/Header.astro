@@ -1,0 +1,22 @@
+---
+import Authors, { type Author } from "./Authors.astro";
+import Links, { type LinkEntry } from "./Links.astro";
+
+interface Props {
+  title: string;
+  authors: Author[];
+  conference?: string;
+  links?: LinkEntry[];
+}
+
+const { title, authors, conference, links } = Astro.props;
+---
+
+<header class="flex flex-col gap-10 items-center mb-6">
+  <h1 set:html={title} />
+  <div class="flex flex-col gap-6 items-center">
+    <Authors authors={authors} />
+    {conference && <p class="text-center font-bold">{conference}</p>}
+    {links && <Links links={links} />}
+  </div>
+</header>

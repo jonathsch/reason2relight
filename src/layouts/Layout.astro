@@ -1,0 +1,50 @@
+---
+import "../styles/global.css";
+import { withBase } from "../lib/paths";
+
+interface Props {
+  frontmatter: {
+    title: string;
+    description?: string;
+    thumbnail?: string;
+    twitterCreator?: string;
+  };
+}
+
+const { title, description, thumbnail, twitterCreator } = Astro.props.frontmatter;
+const thumbnailUrl = thumbnail && new URL(withBase(thumbnail), Astro.site).href;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    {thumbnailUrl && <meta property="og:image" content={thumbnailUrl} />}
+    <meta name="twitter:card" content={thumbnailUrl ? "summary_large_image" : "summary"} />
+    {twitterCreator && <meta name="twitter:creator" content={twitterCreator} />}
+  </head>
+  <body
+    class="flex flex-col gap-4 items-center pt-12 pb-6 w-full font-sans *:px-6 *:max-w-[60rem] *:w-full text-zinc-900 bg-zinc-50 dark:text-zinc-50 dark:bg-zinc-900"
+  >
+    <slot />
+    <footer class="m-auto mt-10">
+      <p class="text-zinc-500 dark:text-zinc-400 text-sm">
+        This page was built using <a
+          href="https://github.com/RomanHauksson/academic-project-astro-template"
+          >Roman Hauksson's academic project page template</a
+        >, which was adapted from <a
+          href="https://github.com/eliahuhorwitz/Academic-project-page-template"
+          >Eliahu Horwitz's template</a
+        >, which was adapted from <a href="https://nerfies.github.io/"
+          >Keunhong Park's project page for <i>Nerfies</i></a
+        >. It is licensed under a <a href="http://creativecommons.org/licenses/by-sa/4.0/"
+          >Creative Commons Attribution-ShareAlike 4.0 International License</a
+        >.
+      </p>
+    </footer>
+  </body>
+</html>

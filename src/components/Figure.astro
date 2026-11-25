@@ -1,0 +1,16 @@
+---
+// Wrap an image / video / embed in the default slot; the caption goes in slot="caption".
+---
+
+<figure class="w-full flex flex-col gap-2 items-center">
+  <div class="*:max-h-[35rem] *:object-contain flex justify-center w-full">
+    <slot />
+  </div>
+  {
+    Astro.slots.has("caption") && (
+      <figcaption class="text-center text-zinc-700 dark:text-zinc-300">
+        <slot name="caption" />
+      </figcaption>
+    )
+  }
+</figure>

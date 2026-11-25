@@ -1,0 +1,94 @@
+---
+layout: ../layouts/Layout.astro
+title: "Reason2Relight: Relighting Gaussian Scenes with VLM Priors"
+description: "TODO: one-sentence description for search engines and link previews."
+# thumbnail: thumbnail.png   # path under public/, used for og:image
+twitterCreator: "@jnthnschmdt"
+---
+
+import Header from "../components/Header.astro";
+import Section from "../components/Section.astro";
+import Figure from "../components/Figure.astro";
+import Placeholder from "../components/Placeholder.astro";
+
+<Header
+  title="<i>Reason2Relight</i>: Relighting Gaussian Scenes with VLM Priors"
+  conference="Conference TBA"
+  authors={[
+    {
+      name: "Jonathan Schmidt",
+      url: "https://niessnerlab.org/members/jonathan_schmidt/profile.html",
+      institution: "Technical University of Munich",
+    },
+    {
+      name: "Simon Giebenhain",
+      url: "https://niessnerlab.org/members/simon_giebenhain/profile.html",
+      institution: "Technical University of Munich",
+    },
+    {
+      name: "Matthias Niessner",
+      url: "https://niessnerlab.org/members/matthias_niessner/profile.html",
+      institution: "Technical University of Munich",
+    },
+  ]}
+  links={[
+    { name: "Paper", url: "#", icon: "ri:file-pdf-2-line" },
+    { name: "arXiv", url: "#", icon: "simple-icons:arxiv" },
+    { name: "Video", url: "#", icon: "ri:youtube-fill" },
+    { name: "Code", url: "#", icon: "ri:github-line" },
+    { name: "Data", url: "#", icon: "ri:database-2-line" },
+  ]}
+/>
+
+{/* Teaser: replace with <Video src="teaser.mp4" /> once the file is in public/. */}
+<div class="text-center">
+  <Placeholder label="Teaser video" />
+  <span class="text-xl">TODO: teaser caption.</span>
+</div>
+
+<Section title="Abstract" />
+
+<div class="text-justify">
+TODO: abstract.
+</div>
+
+<Section title="Video" />
+
+{/* Replace with <YouTubeVideo videoId="..." />. */}
+<Figure>
+  <Placeholder label="Video" />
+</Figure>
+
+<Section title="Method" />
+
+{/* Replace with <Image src="method.jpg" alt="Method overview" />. */}
+<Figure>
+  <Placeholder label="Method overview figure" />
+</Figure>
+
+<div class="text-justify">
+TODO: method summary.
+</div>
+
+### Point Light Relighting
+
+<Figure>
+  <Placeholder label="Point light relighting" />
+</Figure>
+
+### Environment Map Relighting
+
+<Figure>
+  <Placeholder label="Environment map relighting" />
+</Figure>
+
+<Section title="BibTeX" />
+
+```bibtex
+@inproceedings{schmidt2026reason2relight,
+  title={Reason2Relight: Relighting Gaussian Scenes with VLM Priors},
+  author={Jonathan Schmidt and Simon Giebenhain and Matthias Niessner},
+  booktitle={TODO},
+  year={TODO},
+}
+```
