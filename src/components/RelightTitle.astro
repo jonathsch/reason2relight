@@ -1,4 +1,6 @@
 ---
+import "@fontsource/inter-tight/700.css";
+
 // Title text lit by a moving "point light": a warm highlight drifts across the letters on its
 // own and follows the pointer while it is over the header. Unlit letters stay dim grey.
 interface Props {
@@ -33,6 +35,13 @@ const { text } = Astro.props;
     );
     position: relative;
     display: inline-block;
+    /* Keynote-style bold grotesque: SF Pro on Apple devices, Helvetica Neue where installed,
+       otherwise the bundled Inter Tight. */
+    font-family:
+      -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Inter Tight", Helvetica, Arial,
+      sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.035em;
     /* Room for descenders ("g"): background-clip only paints inside the padding box. */
     padding-bottom: 0.15em;
     margin-bottom: -0.15em;
