@@ -1,0 +1,108 @@
+---
+// Title text lit by a moving "point light": a warm highlight drifts across the letters on its
+// own and follows the pointer while it is over the header. Unlit letters stay dim grey.
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<span class="relight-title" data-text={text}>{text}</span>
+
+<style>
+  @property --lx {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 50%;
+  }
+  @property --ly {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 30%;
+  }
+
+  .relight-title {
+    --light: radial-gradient(
+      circle at var(--lx) var(--ly),
+      #ffffff 0%,
+      #fff1cf 10%,
+      #f5b86a 22%,
+      #71717a 45%,
+      #3f3f46 75%
+    );
+    position: relative;
+    display: inline-block;
+    /* Room for descenders ("g"): background-clip only paints inside the padding box. */
+    padding-bottom: 0.15em;
+    margin-bottom: -0.15em;
+    background-image: var(--light);
+    background-size: 100% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: relight-sweep 7s ease-in-out infinite alternate;
+  }
+
+  /* Bloom: a blurred copy of the lit text, screen-blended on top so it only adds light. */
+  .relight-title::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: screen;
+    background-image: var(--light);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    filter: blur(18px);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  /* Pointer control: inline --lx/--ly from the script (a running animation would override them). */
+  .relight-title.is-tracking {
+    animation: none;
+    transition:
+      --lx 0.15s ease-out,
+      --ly 0.15s ease-out;
+  }
+
+  @keyframes relight-sweep {
+    0% {
+      --lx: 0%;
+      --ly: 10%;
+    }
+    50% {
+      --lx: 50%;
+      --ly: 70%;
+    }
+    100% {
+      --lx: 100%;
+      --ly: 15%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .relight-title {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // While the pointer is over the header, put the light where the pointer is.
+  for (const title of document.querySelectorAll<HTMLElement>(".relight-title")) {
+    const area = title.closest("header") ?? title;
+    area.addEventListener("pointermove", (e) => {
+      const r = title.getBoundingClientRect();
+      title.classList.add("is-tracking");
+      title.style.setProperty("--lx", `${((e.clientX - r.left) / r.width) * 100}%`);
+      title.style.setProperty("--ly", `${((e.clientY - r.top) / r.height) * 100}%`);
+    });
+    area.addEventListener("pointerleave", () => {
+      title.classList.remove("is-tracking");
+      title.style.removeProperty("--lx");
+      title.style.removeProperty("--ly");
+    });
+  }
+</script>

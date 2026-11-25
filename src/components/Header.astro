@@ -2,6 +2,7 @@
 // Full-width dark hero: title, subtitle, authors, affiliations, link pills, teaser (default slot).
 import Authors, { type Author } from "./Authors.astro";
 import Links, { type LinkEntry } from "./Links.astro";
+import RelightTitle from "./RelightTitle.astro";
 
 interface Props {
   title: string;
@@ -20,7 +21,7 @@ const numbered = affiliations.length > 1;
 <header class="!max-w-none !px-0 w-full bg-gray-950 text-zinc-50 mb-8">
   <div class="mx-auto max-w-[72rem] px-6 pt-16 pb-12 md:pt-20 flex flex-col items-center gap-8">
     <div class="flex flex-col items-center gap-3 text-center">
-      <h1 class="!text-5xl md:!text-7xl font-medium tracking-tight" set:html={title} />
+      <h1 class="!text-5xl md:!text-7xl font-medium tracking-tight"><RelightTitle text={title} /></h1>
       {subtitle && <p class="!w-auto text-2xl md:text-4xl text-zinc-400" set:html={subtitle} />}
     </div>
 
