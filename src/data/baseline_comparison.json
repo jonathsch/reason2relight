@@ -1,0 +1,94 @@
+{
+ "width": 1200,
+ "height": 800,
+ "baselines": [
+  {
+   "key": "fipt",
+   "label": "FIPT",
+   "group": "Mesh-based"
+  },
+  {
+   "key": "iris",
+   "label": "IRIS",
+   "group": "Mesh-based"
+  },
+  {
+   "key": "iif",
+   "label": "IIF",
+   "group": "Mesh-based"
+  },
+  {
+   "key": "eagpt",
+   "label": "EAG-PT",
+   "group": "Gaussian-based"
+  },
+  {
+   "key": "gsir",
+   "label": "GS-IR",
+   "group": "Gaussian-based"
+  },
+  {
+   "key": "gigs",
+   "label": "GI-GS",
+   "group": "Gaussian-based"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "nfinite_kitchen1869_view022_envmap_kiara_8_sunset_azp40",
+   "label": "Kitchen",
+   "light": "Sunset",
+   "images": {
+    "ours": "cmp/nfinite_kitchen1869_view022_envmap_kiara_8_sunset_azp40/ours.webp",
+    "fipt": "cmp/nfinite_kitchen1869_view022_envmap_kiara_8_sunset_azp40/fipt.webp",
+    "iris": "cmp/nfinite_kitchen1869_view022_envmap_kiara_8_sunset_azp40/iris.webp",
+    "iif": "cmp/nfinite_kitchen1869_view022_envmap_kiara_8_sunset_azp40/iif.webp",
+    "eagpt": "cmp/nfinite_kitchen1869_view022_envmap_kiara_8_sunset_azp40/eagpt.webp",
+    "gsir": "cmp/nfinite_kitchen1869_view022_envmap_kiara_8_sunset_azp40/gsir.webp",
+    "gigs": "cmp/nfinite_kitchen1869_view022_envmap_kiara_8_sunset_azp40/gigs.webp"
+   }
+  },
+  {
+   "id": "nfinite_bathroom495_view036_envmap_golden_bay_azp40",
+   "label": "Bathroom",
+   "light": "Golden hour",
+   "images": {
+    "ours": "cmp/nfinite_bathroom495_view036_envmap_golden_bay_azp40/ours.webp",
+    "fipt": "cmp/nfinite_bathroom495_view036_envmap_golden_bay_azp40/fipt.webp",
+    "iris": "cmp/nfinite_bathroom495_view036_envmap_golden_bay_azp40/iris.webp",
+    "iif": "cmp/nfinite_bathroom495_view036_envmap_golden_bay_azp40/iif.webp",
+    "eagpt": "cmp/nfinite_bathroom495_view036_envmap_golden_bay_azp40/eagpt.webp",
+    "gsir": "cmp/nfinite_bathroom495_view036_envmap_golden_bay_azp40/gsir.webp",
+    "gigs": "cmp/nfinite_bathroom495_view036_envmap_golden_bay_azp40/gigs.webp"
+   }
+  },
+  {
+   "id": "scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light",
+   "label": "Kitchen (real capture)",
+   "light": "Lamps",
+   "images": {
+    "ours": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/ours.webp",
+    "fipt": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/fipt.webp",
+    "iris": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/iris.webp",
+    "iif": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/iif.webp",
+    "eagpt": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/eagpt.webp",
+    "gsir": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/gsir.webp",
+    "gigs": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/gigs.webp"
+   }
+  },
+  {
+   "id": "scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K",
+   "label": "Bathroom (real capture)",
+   "light": "Lamps",
+   "images": {
+    "ours": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/ours.webp",
+    "fipt": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/fipt.webp",
+    "iris": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/iris.webp",
+    "iif": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/iif.webp",
+    "eagpt": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/eagpt.webp",
+    "gsir": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/gsir.webp",
+    "gigs": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/gigs.webp"
+   }
+  }
+ ]
+}
