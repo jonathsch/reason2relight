@@ -1,0 +1,16 @@
+---
+// TL;DR card under the header: accent bar on the left, "TL;DR" tag, then the slot text.
+// The outer div takes the page's side gutter; the card inside keeps its own padding.
+---
+
+<div>
+  <div
+    class="rounded-r-lg border-l-4 border-amber-500 bg-white dark:bg-zinc-800 shadow-sm px-6 py-5 text-lg leading-relaxed [&>p]:inline"
+  >
+    <span
+      class="mr-2 inline-block rounded bg-amber-500 px-2 py-0.5 align-[0.15em] text-xs font-bold uppercase tracking-wider text-zinc-950"
+      >TL;DR</span
+    >
+    <slot />
+  </div>
+</div>
