@@ -1,5 +1,6 @@
 ---
-// Centred section heading with the top spacing becominglit used between sections.
+// Centred section heading in the usual academic-project-page style: generous space above,
+// semibold title, short accent bar underneath.
 interface Props {
   title: string;
 }
@@ -7,4 +8,7 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<h2 class="text-center mt-12">{title}</h2>
+<div class="mt-16 mb-2 flex flex-col items-center gap-3">
+  <h2 class="!w-auto text-center !text-3xl md:!text-4xl !font-semibold tracking-tight">{title}</h2>
+  <span class="block h-1 w-12 rounded-full bg-amber-500" aria-hidden="true"></span>
+</div>
