@@ -2,27 +2,35 @@
 export interface Author {
   name: string;
   url?: string;
-  institution?: string;
-  notes?: string[];
+  /** 1-based indices into the header's affiliations. */
+  affiliations?: number[];
 }
 
 interface Props {
   authors: Author[];
+  /** Show affiliation superscripts (only useful with more than one affiliation). */
+  numbered?: boolean;
 }
 
-const { authors } = Astro.props;
+const { authors, numbered = false } = Astro.props;
 ---
 
-<div class="flex flex-row gap-x-8 gap-y-4 flex-wrap justify-center">
+<div class="flex flex-row flex-wrap justify-center gap-x-6 gap-y-2 text-lg">
   {
     authors.map((author) => (
-      <div class="flex flex-col items-center text-center">
-        <span class="text-xl flex flex-row">
-          {author.url ? <a href={author.url}>{author.name}</a> : author.name}
-          {author.notes && author.notes.length > 0 && <sup>{author.notes.join(",")}</sup>}
-        </span>
-        {author.institution && <p>{author.institution}</p>}
-      </div>
+      <span>
+        {author.url ? (
+          <a
+            href={author.url}
+            class="!text-zinc-50 underline decoration-zinc-500 underline-offset-4 hover:decoration-zinc-50"
+          >
+            {author.name}
+          </a>
+        ) : (
+          author.name
+        )}
+        {numbered && author.affiliations && <sup>{author.affiliations.join(",")}</sup>}
+      </span>
     ))
   }
 </div>

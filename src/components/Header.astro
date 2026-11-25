@@ -1,22 +1,50 @@
 ---
+// Full-width dark hero: title, subtitle, authors, affiliations, link pills, teaser (default slot).
 import Authors, { type Author } from "./Authors.astro";
 import Links, { type LinkEntry } from "./Links.astro";
 
 interface Props {
   title: string;
+  subtitle?: string;
   authors: Author[];
+  /** Affiliation names; authors refer to them by 1-based index. */
+  affiliations?: string[];
   conference?: string;
   links?: LinkEntry[];
 }
 
-const { title, authors, conference, links } = Astro.props;
+const { title, subtitle, authors, affiliations = [], conference, links } = Astro.props;
+const numbered = affiliations.length > 1;
 ---
 
-<header class="flex flex-col gap-10 items-center mb-6">
-  <h1 set:html={title} />
-  <div class="flex flex-col gap-6 items-center">
-    <Authors authors={authors} />
-    {conference && <p class="text-center font-bold">{conference}</p>}
+<header class="!max-w-none !px-0 w-full bg-gray-950 text-zinc-50 mb-8">
+  <div class="mx-auto max-w-[72rem] px-6 pt-16 pb-12 md:pt-20 flex flex-col items-center gap-8">
+    <div class="flex flex-col items-center gap-3 text-center">
+      <h1 class="!text-5xl md:!text-7xl font-medium tracking-tight" set:html={title} />
+      {subtitle && <p class="!w-auto text-2xl md:text-4xl text-zinc-400" set:html={subtitle} />}
+    </div>
+
+    <div class="flex flex-col items-center gap-2">
+      <Authors authors={authors} numbered={numbered} />
+      {
+        affiliations.length > 0 && (
+          <div class="flex flex-row flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-zinc-400">
+            {affiliations.map((name, i) => (
+              <span>
+                {numbered && <sup>{i + 1}</sup>}
+                {name}
+              </span>
+            ))}
+          </div>
+        )
+      }
+      {conference && <p class="!w-auto mt-2 text-base font-bold text-zinc-300">{conference}</p>}
+    </div>
+
     {links && <Links links={links} />}
+
+    <div class="w-full mt-4">
+      <slot />
+    </div>
   </div>
 </header>

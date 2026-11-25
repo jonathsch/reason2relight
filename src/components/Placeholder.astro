@@ -1,5 +1,6 @@
 ---
-// Grey box standing in for media that has not been added yet.
+// Dashed box standing in for media that has not been added yet; inherits the text colour,
+// so it works on both the light page and the dark header.
 interface Props {
   label: string;
 }
@@ -7,8 +8,6 @@ interface Props {
 const { label } = Astro.props;
 ---
 
-<div
-  class="w-full aspect-video rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-700 flex items-center justify-center text-zinc-500 dark:text-zinc-400 text-lg"
->
-  {label}
+<div class="w-full aspect-video rounded-lg border-2 border-dashed border-current/25 flex items-center justify-center text-lg">
+  <span class="opacity-60">{label}</span>
 </div>

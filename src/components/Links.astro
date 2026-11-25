@@ -15,14 +15,14 @@ interface Props {
 const { links } = Astro.props;
 ---
 
-<div class="flex flex-row flex-wrap justify-center gap-2">
+<div class="flex flex-row flex-wrap justify-center gap-2.5">
   {
     links.map((link) => (
       <a
         href={link.url}
-        class="flex flex-row bg-zinc-800 dark:bg-zinc-200 text-white dark:text-zinc-900 rounded-full gap-2 items-center text-lg px-5 py-2 hover:bg-zinc-950 dark:hover:bg-zinc-50 hover:no-underline"
+        class="flex flex-row items-center gap-1.5 rounded-full bg-zinc-100 !text-zinc-900 px-4 py-1.5 text-base font-medium hover:bg-white hover:no-underline"
       >
-        {link.icon && <Icon name={link.icon} size={22} />}
+        {link.icon && <Icon name={link.icon} size={16} />}
         <span>{link.name}</span>
       </a>
     ))

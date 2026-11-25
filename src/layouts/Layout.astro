@@ -28,7 +28,7 @@ const thumbnailUrl = thumbnail && new URL(withBase(thumbnail), Astro.site).href;
     {twitterCreator && <meta name="twitter:creator" content={twitterCreator} />}
   </head>
   <body
-    class="flex flex-col gap-4 items-center pt-12 pb-6 w-full font-sans *:px-6 *:max-w-[60rem] *:w-full text-zinc-900 bg-zinc-50 dark:text-zinc-50 dark:bg-zinc-900"
+    class="flex flex-col gap-4 items-center pb-6 w-full font-sans *:px-6 *:max-w-[60rem] *:w-full text-zinc-900 bg-zinc-50 dark:text-zinc-50 dark:bg-zinc-900"
   >
     <slot />
     <footer class="m-auto mt-10">
