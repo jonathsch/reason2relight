@@ -10,6 +10,7 @@ import Header from "../components/Header.astro";
 import Section from "../components/Section.astro";
 import Figure from "../components/Figure.astro";
 import Placeholder from "../components/Placeholder.astro";
+import Video from "../components/Video.astro";
 import PbrShowcase from "../components/PbrShowcase.astro";
 import BaselineComparison from "../components/BaselineComparison.astro";
 import Tldr from "../components/Tldr.astro";
@@ -42,8 +43,8 @@ export const YOUTUBE_URL = "";
     { name: "Code", url: "#", icon: "ri:github-line" },
   ]}
 >
-  {/* Teaser: replace with <Video src="teaser.mp4" /> once the file is in public/. */}
-  <Placeholder label="Teaser video" />
+  {/* Teaser: rendered by the pbrworld video project (analysis/website-teaser-video/). */}
+  <Video src="teaser.mp4" poster="teaser_poster.jpg" />
 </Header>
 
 <Tldr>

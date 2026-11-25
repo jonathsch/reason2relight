@@ -4,14 +4,16 @@ import { withBase } from "../lib/paths";
 interface Props {
   /** Path under public/, e.g. "teaser.mp4". */
   src: string;
+  /** Optional still shown before playback starts, path under public/. */
+  poster?: string;
   controls?: boolean;
 }
 
-const { src, controls = false } = Astro.props;
+const { src, poster, controls = false } = Astro.props;
 ---
 
 <div class="w-full flex justify-center">
-  <video class="w-full h-auto aspect-video rounded-lg" autoplay controls={controls} muted loop playsinline>
+  <video class="w-full h-auto aspect-video rounded-lg" autoplay controls={controls} muted loop playsinline preload="auto" poster={poster && withBase(poster)}>
     <source src={withBase(src)} type="video/mp4" />
   </video>
 </div>
