@@ -26,15 +26,9 @@
      "src": "pbr/nfinite_kitchen1869_view022/relit_1.webp"
     },
     {
-     "label": "Moonlight",
-     "kind": "env",
-     "env": "pbr/env/moonlit_golf.webp",
-     "src": "pbr/nfinite_kitchen1869_view022/relit_2.webp"
-    },
-    {
      "label": "Lamps",
      "kind": "bulb",
-     "src": "pbr/nfinite_kitchen1869_view022/relit_3.webp"
+     "src": "pbr/nfinite_kitchen1869_view022/relit_2.webp"
     }
    ]
   },
@@ -62,14 +56,9 @@
      "src": "pbr/nfinite_bathroom495_view003/relit_1.webp"
     },
     {
-     "label": "Lamps 1",
+     "label": "Lamps",
      "kind": "bulb",
      "src": "pbr/nfinite_bathroom495_view003/relit_2.webp"
-    },
-    {
-     "label": "Lamps 2",
-     "kind": "bulb",
-     "src": "pbr/nfinite_bathroom495_view003/relit_3.webp"
     }
    ]
   },

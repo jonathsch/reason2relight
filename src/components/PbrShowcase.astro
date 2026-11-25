@@ -1,6 +1,7 @@
 ---
 // "PBR Reconstruction" figure: per scene, switch between the input view, the reconstructed PBR
 // buffers and relit versions. Data: src/data/pbr_showcase.json (written by the pbrworld export script).
+import { Icon } from "astro-icon/components";
 import data from "../data/pbr_showcase.json";
 import { withBase } from "../lib/paths";
 
@@ -11,32 +12,23 @@ const BUFFERS = [
   ["normal", "Normal"],
 ] as const;
 
-const btn =
-  "pbr-btn rounded-full px-3.5 py-1.5 text-sm font-medium border border-zinc-300 dark:border-zinc-700 " +
-  "bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors cursor-pointer";
-const bracket = "h-2 border-x-2 border-b-2 rounded-b-md border-amber-500/70";
-const groupLabel = "text-xs font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400 text-center";
+const seg = "pbr-btn shrink-0 flex items-center gap-1.5 rounded-full px-3 py-1 text-sm cursor-pointer transition-colors";
+const divider = "shrink-0 self-center w-px h-4 mx-1 bg-zinc-300 dark:bg-zinc-700";
 ---
 
-<div class="pbr-showcase w-full flex flex-col gap-5" data-pbr>
-  <!-- Scene tabs -->
-  <div class="flex flex-row flex-wrap justify-center gap-3" role="tablist">
+<figure class="pbr-showcase w-full flex flex-col items-center gap-4" data-pbr>
+  <!-- Scene selector -->
+  <div class="flex flex-row flex-wrap justify-center gap-x-6 gap-y-1 text-lg" role="tablist">
     {
       data.scenes.map((s, i) => (
         <button
           type="button"
           role="tab"
-          class="pbr-scene group flex flex-col items-center gap-1 cursor-pointer"
+          class="pbr-scene cursor-pointer underline-offset-4"
           data-scene={i}
           aria-selected={i === 0 ? "true" : "false"}
         >
-          <img
-            src={withBase(s.input)}
-            alt=""
-            loading="lazy"
-            class="w-28 aspect-[3/2] object-cover rounded-md ring-2 ring-transparent opacity-60 group-aria-selected:ring-amber-500 group-aria-selected:opacity-100 group-hover:opacity-100 transition"
-          />
-          <span class="text-sm">{s.label}</span>
+          {s.label}
         </button>
       ))
     }
@@ -45,82 +37,95 @@ const groupLabel = "text-xs font-semibold uppercase tracking-wide text-amber-600
   {
     data.scenes.map((s, i) => {
       const views = [
-        { key: "input", src: s.input, alt: `${s.label}: input` },
-        ...BUFFERS.map(([k, name]) => ({ key: k, src: s.buffers[k], alt: `${s.label}: ${name}` })),
-        ...s.relit.map((r, j) => ({ key: `relit_${j}`, src: r.src, alt: `${s.label}: relit, ${r.label}` })),
+        { key: "input", src: s.input, caption: "Input view" },
+        ...BUFFERS.map(([k, name]) => ({ key: k, src: s.buffers[k], caption: `PBR buffer: ${name}` })),
+        ...s.relit.map((r, j) => ({ key: `relit_${j}`, src: r.src, caption: `Relit: ${r.label}` })),
       ];
       return (
-        <div class="pbr-scene-panel flex flex-col gap-4" data-panel={i} hidden={i !== 0}>
-          <!-- Channel buttons, grouped -->
-          <div class="flex flex-row flex-wrap justify-center items-start gap-x-4 gap-y-3">
-            <div class="flex flex-col gap-1.5">
-              <div class="flex gap-1.5">
-                <button type="button" class={btn} data-view="input" aria-pressed="true">
-                  Input
+        <div class="pbr-scene-panel w-full flex flex-col items-center gap-3" data-panel={i} hidden={i !== 0}>
+          <!-- One row: input | PBR buffers | relit (scrolls sideways on narrow screens) -->
+          <div class="max-w-full overflow-x-auto">
+            <div class="inline-flex flex-nowrap items-center gap-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 p-1">
+              <button type="button" class={seg} data-view="input" aria-pressed="true">
+                Input
+              </button>
+              <span class={divider} aria-hidden="true" />
+              {BUFFERS.map(([k, name]) => (
+                <button type="button" class={seg} data-view={k} aria-pressed="false">
+                  {name}
                 </button>
-              </div>
-              <div class={bracket} />
-              <div class={groupLabel}>Input</div>
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <div class="flex flex-wrap gap-1.5">
-                {BUFFERS.map(([k, name]) => (
-                  <button type="button" class={btn} data-view={k} aria-pressed="false">
-                    {name}
-                  </button>
-                ))}
-              </div>
-              <div class={bracket} />
-              <div class={groupLabel}>PBR buffers</div>
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <div class="flex flex-wrap gap-1.5">
-                {s.relit.map((r, j) => (
-                  <button
-                    type="button"
-                    class={`${btn} flex items-center gap-1.5`}
-                    data-view={`relit_${j}`}
-                    aria-pressed="false"
-                  >
-                    {r.kind === "env" && r.env ? (
-                      <img src={withBase(r.env)} alt="" class="h-4 w-8 rounded-sm object-cover" />
-                    ) : (
-                      <span aria-hidden="true">💡</span>
-                    )}
-                    {r.label}
-                  </button>
-                ))}
-              </div>
-              <div class={bracket} />
-              <div class={groupLabel}>Relit</div>
+              ))}
+              <span class={divider} aria-hidden="true" />
+              {s.relit.map((r, j) => (
+                <button type="button" class={seg} data-view={`relit_${j}`} aria-pressed="false">
+                  {r.kind === "env" && r.env ? (
+                    <img src={withBase(r.env)} alt="" class="size-3.5 rounded-full object-cover" />
+                  ) : (
+                    <Icon name="ri:lightbulb-line" size={14} />
+                  )}
+                  {r.label}
+                </button>
+              ))}
             </div>
           </div>
 
           <!-- Image stack -->
-          <div class="relative w-full aspect-[3/2] overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800">
+          <div class="relative w-full aspect-[3/2] overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
             {views.map((v) => (
               <img
                 src={withBase(v.src)}
-                alt={v.alt}
+                alt={`${s.label}: ${v.caption}`}
                 loading="lazy"
                 data-img={v.key}
+                data-caption={v.caption}
                 width={data.width}
                 height={data.height}
                 class={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${v.key === "input" ? "opacity-100" : "opacity-0"}`}
               />
             ))}
           </div>
+          <figcaption class="pbr-caption text-center text-zinc-700 dark:text-zinc-300">Input view</figcaption>
         </div>
       );
     })
   }
-</div>
+</figure>
 
 <style>
+  .pbr-scene {
+    color: var(--color-zinc-500);
+  }
+  .pbr-scene:hover {
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-zinc-400);
+  }
+  .pbr-scene[aria-selected="true"] {
+    color: var(--color-zinc-900);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+  }
+  .pbr-btn {
+    color: var(--color-zinc-600);
+  }
+  .pbr-btn:hover {
+    color: var(--color-zinc-900);
+  }
   .pbr-btn[aria-pressed="true"] {
-    background-color: var(--color-amber-500);
-    border-color: var(--color-amber-500);
-    color: var(--color-zinc-950);
+    background-color: var(--color-zinc-900);
+    color: var(--color-zinc-50);
+  }
+  @media (prefers-color-scheme: dark) {
+    .pbr-scene[aria-selected="true"],
+    .pbr-btn:hover {
+      color: var(--color-zinc-50);
+    }
+    .pbr-btn {
+      color: var(--color-zinc-400);
+    }
+    .pbr-btn[aria-pressed="true"] {
+      background-color: var(--color-zinc-50);
+      color: var(--color-zinc-900);
+    }
   }
 </style>
 
@@ -131,14 +136,19 @@ const groupLabel = "text-xs font-semibold uppercase tracking-wide text-amber-600
     let view = "input";
 
     const show = (panel: HTMLElement, key: string) => {
-      // Fall back to the input when this scene has no such view (e.g. fewer lightings).
+      // Fall back to the input when this scene has no such view.
       if (!panel.querySelector(`[data-img="${key}"]`)) key = "input";
-      for (const b of panel.querySelectorAll<HTMLButtonElement>("[data-view]"))
+      for (const b of panel.querySelectorAll<HTMLButtonElement>("[data-view]")) {
         b.setAttribute("aria-pressed", String(b.dataset.view === key));
+        // Keep the active button visible when the row scrolls sideways (narrow screens).
+        if (b.dataset.view === key && b.parentElement!.parentElement!.scrollWidth > b.parentElement!.parentElement!.clientWidth)
+          b.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
       for (const img of panel.querySelectorAll<HTMLImageElement>("[data-img]")) {
         const on = img.dataset.img === key;
         img.classList.toggle("opacity-100", on);
         img.classList.toggle("opacity-0", !on);
+        if (on) panel.querySelector(".pbr-caption")!.textContent = img.dataset.caption ?? "";
       }
     };
 
