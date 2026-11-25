@@ -1,0 +1,162 @@
+---
+// "PBR Reconstruction" figure: per scene, switch between the input view, the reconstructed PBR
+// buffers and relit versions. Data: src/data/pbr_showcase.json (written by the pbrworld export script).
+import data from "../data/pbr_showcase.json";
+import { withBase } from "../lib/paths";
+
+const BUFFERS = [
+  ["albedo", "Albedo"],
+  ["roughness", "Roughness"],
+  ["metallic", "Metallic"],
+  ["normal", "Normal"],
+] as const;
+
+const btn =
+  "pbr-btn rounded-full px-3.5 py-1.5 text-sm font-medium border border-zinc-300 dark:border-zinc-700 " +
+  "bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors cursor-pointer";
+const bracket = "h-2 border-x-2 border-b-2 rounded-b-md border-amber-500/70";
+const groupLabel = "text-xs font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400 text-center";
+---
+
+<div class="pbr-showcase w-full flex flex-col gap-5" data-pbr>
+  <!-- Scene tabs -->
+  <div class="flex flex-row flex-wrap justify-center gap-3" role="tablist">
+    {
+      data.scenes.map((s, i) => (
+        <button
+          type="button"
+          role="tab"
+          class="pbr-scene group flex flex-col items-center gap-1 cursor-pointer"
+          data-scene={i}
+          aria-selected={i === 0 ? "true" : "false"}
+        >
+          <img
+            src={withBase(s.input)}
+            alt=""
+            loading="lazy"
+            class="w-28 aspect-[3/2] object-cover rounded-md ring-2 ring-transparent opacity-60 group-aria-selected:ring-amber-500 group-aria-selected:opacity-100 group-hover:opacity-100 transition"
+          />
+          <span class="text-sm">{s.label}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    data.scenes.map((s, i) => {
+      const views = [
+        { key: "input", src: s.input, alt: `${s.label}: input` },
+        ...BUFFERS.map(([k, name]) => ({ key: k, src: s.buffers[k], alt: `${s.label}: ${name}` })),
+        ...s.relit.map((r, j) => ({ key: `relit_${j}`, src: r.src, alt: `${s.label}: relit, ${r.label}` })),
+      ];
+      return (
+        <div class="pbr-scene-panel flex flex-col gap-4" data-panel={i} hidden={i !== 0}>
+          <!-- Channel buttons, grouped -->
+          <div class="flex flex-row flex-wrap justify-center items-start gap-x-4 gap-y-3">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex gap-1.5">
+                <button type="button" class={btn} data-view="input" aria-pressed="true">
+                  Input
+                </button>
+              </div>
+              <div class={bracket} />
+              <div class={groupLabel}>Input</div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex flex-wrap gap-1.5">
+                {BUFFERS.map(([k, name]) => (
+                  <button type="button" class={btn} data-view={k} aria-pressed="false">
+                    {name}
+                  </button>
+                ))}
+              </div>
+              <div class={bracket} />
+              <div class={groupLabel}>PBR buffers</div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex flex-wrap gap-1.5">
+                {s.relit.map((r, j) => (
+                  <button
+                    type="button"
+                    class={`${btn} flex items-center gap-1.5`}
+                    data-view={`relit_${j}`}
+                    aria-pressed="false"
+                  >
+                    {r.kind === "env" && r.env ? (
+                      <img src={withBase(r.env)} alt="" class="h-4 w-8 rounded-sm object-cover" />
+                    ) : (
+                      <span aria-hidden="true">💡</span>
+                    )}
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+              <div class={bracket} />
+              <div class={groupLabel}>Relit</div>
+            </div>
+          </div>
+
+          <!-- Image stack -->
+          <div class="relative w-full aspect-[3/2] overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800">
+            {views.map((v) => (
+              <img
+                src={withBase(v.src)}
+                alt={v.alt}
+                loading="lazy"
+                data-img={v.key}
+                width={data.width}
+                height={data.height}
+                class={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${v.key === "input" ? "opacity-100" : "opacity-0"}`}
+              />
+            ))}
+          </div>
+        </div>
+      );
+    })
+  }
+</div>
+
+<style>
+  .pbr-btn[aria-pressed="true"] {
+    background-color: var(--color-amber-500);
+    border-color: var(--color-amber-500);
+    color: var(--color-zinc-950);
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-pbr]")) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>(".pbr-scene")];
+    const panels = [...root.querySelectorAll<HTMLElement>(".pbr-scene-panel")];
+    let view = "input";
+
+    const show = (panel: HTMLElement, key: string) => {
+      // Fall back to the input when this scene has no such view (e.g. fewer lightings).
+      if (!panel.querySelector(`[data-img="${key}"]`)) key = "input";
+      for (const b of panel.querySelectorAll<HTMLButtonElement>("[data-view]"))
+        b.setAttribute("aria-pressed", String(b.dataset.view === key));
+      for (const img of panel.querySelectorAll<HTMLImageElement>("[data-img]")) {
+        const on = img.dataset.img === key;
+        img.classList.toggle("opacity-100", on);
+        img.classList.toggle("opacity-0", !on);
+      }
+    };
+
+    for (const panel of panels) {
+      for (const b of panel.querySelectorAll<HTMLButtonElement>("[data-view]")) {
+        b.addEventListener("click", () => {
+          view = b.dataset.view!;
+          show(panel, view);
+        });
+      }
+    }
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => {
+        const i = tab.dataset.scene;
+        for (const t of tabs) t.setAttribute("aria-selected", String(t === tab));
+        for (const p of panels) p.hidden = p.dataset.panel !== i;
+        show(panels[Number(i)], view);
+      });
+    }
+  }
+</script>

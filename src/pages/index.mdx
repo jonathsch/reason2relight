@@ -10,6 +10,7 @@ import Header from "../components/Header.astro";
 import Section from "../components/Section.astro";
 import Figure from "../components/Figure.astro";
 import Placeholder from "../components/Placeholder.astro";
+import PbrShowcase from "../components/PbrShowcase.astro";
 
 <Header
   title="Reason2Relight"
@@ -30,7 +31,6 @@ import Placeholder from "../components/Placeholder.astro";
     { name: "arXiv", url: "#", icon: "simple-icons:arxiv" },
     { name: "Video", url: "#", icon: "ri:youtube-fill" },
     { name: "Code", url: "#", icon: "ri:github-line" },
-    { name: "Data", url: "#", icon: "ri:database-2-line" },
   ]}
 >
   {/* Teaser: replace with <Video src="teaser.mp4" /> once the file is in public/. */}
@@ -55,17 +55,13 @@ import Placeholder from "../components/Placeholder.astro";
 TODO: method summary.
 </div>
 
-### Point Light Relighting
 
-<Figure>
-  <Placeholder label="Point light relighting" />
-</Figure>
+<Section title="PBR Reconstruction" />
 
-### Environment Map Relighting
+{/* Placeholder scene / view / lighting pick; final selection later (pbrworld analysis/project-page-pbr-showcase). */}
+<PbrShowcase />
 
-<Figure>
-  <Placeholder label="Environment map relighting" />
-</Figure>
+<Section title="Relighting" />
 
 <Section title="BibTeX" />
 

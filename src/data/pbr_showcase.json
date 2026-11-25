@@ -1,0 +1,137 @@
+{
+ "width": 1200,
+ "height": 800,
+ "scenes": [
+  {
+   "id": "nfinite_kitchen1869_view022",
+   "label": "Kitchen",
+   "input": "pbr/nfinite_kitchen1869_view022/input.webp",
+   "buffers": {
+    "albedo": "pbr/nfinite_kitchen1869_view022/albedo.webp",
+    "roughness": "pbr/nfinite_kitchen1869_view022/roughness.webp",
+    "metallic": "pbr/nfinite_kitchen1869_view022/metallic.webp",
+    "normal": "pbr/nfinite_kitchen1869_view022/normal.webp"
+   },
+   "relit": [
+    {
+     "label": "Golden hour",
+     "kind": "env",
+     "env": "pbr/env/golden_bay.webp",
+     "src": "pbr/nfinite_kitchen1869_view022/relit_0.webp"
+    },
+    {
+     "label": "Sunset",
+     "kind": "env",
+     "env": "pbr/env/kiara_8_sunset.webp",
+     "src": "pbr/nfinite_kitchen1869_view022/relit_1.webp"
+    },
+    {
+     "label": "Moonlight",
+     "kind": "env",
+     "env": "pbr/env/moonlit_golf.webp",
+     "src": "pbr/nfinite_kitchen1869_view022/relit_2.webp"
+    },
+    {
+     "label": "Lamps",
+     "kind": "bulb",
+     "src": "pbr/nfinite_kitchen1869_view022/relit_3.webp"
+    }
+   ]
+  },
+  {
+   "id": "nfinite_bathroom495_view003",
+   "label": "Bathroom",
+   "input": "pbr/nfinite_bathroom495_view003/input.webp",
+   "buffers": {
+    "albedo": "pbr/nfinite_bathroom495_view003/albedo.webp",
+    "roughness": "pbr/nfinite_bathroom495_view003/roughness.webp",
+    "metallic": "pbr/nfinite_bathroom495_view003/metallic.webp",
+    "normal": "pbr/nfinite_bathroom495_view003/normal.webp"
+   },
+   "relit": [
+    {
+     "label": "Golden hour",
+     "kind": "env",
+     "env": "pbr/env/golden_bay.webp",
+     "src": "pbr/nfinite_bathroom495_view003/relit_0.webp"
+    },
+    {
+     "label": "Sunset",
+     "kind": "env",
+     "env": "pbr/env/kiara_8_sunset.webp",
+     "src": "pbr/nfinite_bathroom495_view003/relit_1.webp"
+    },
+    {
+     "label": "Lamps 1",
+     "kind": "bulb",
+     "src": "pbr/nfinite_bathroom495_view003/relit_2.webp"
+    },
+    {
+     "label": "Lamps 2",
+     "kind": "bulb",
+     "src": "pbr/nfinite_bathroom495_view003/relit_3.webp"
+    }
+   ]
+  },
+  {
+   "id": "nfinite_livingroom308_view009",
+   "label": "Living room",
+   "input": "pbr/nfinite_livingroom308_view009/input.webp",
+   "buffers": {
+    "albedo": "pbr/nfinite_livingroom308_view009/albedo.webp",
+    "roughness": "pbr/nfinite_livingroom308_view009/roughness.webp",
+    "metallic": "pbr/nfinite_livingroom308_view009/metallic.webp",
+    "normal": "pbr/nfinite_livingroom308_view009/normal.webp"
+   },
+   "relit": [
+    {
+     "label": "Afternoon",
+     "kind": "env",
+     "env": "pbr/env/kiara_6_afternoon.webp",
+     "src": "pbr/nfinite_livingroom308_view009/relit_0.webp"
+    },
+    {
+     "label": "Sunrise",
+     "kind": "env",
+     "env": "pbr/env/pink_sunrise.webp",
+     "src": "pbr/nfinite_livingroom308_view009/relit_1.webp"
+    },
+    {
+     "label": "Lamps",
+     "kind": "bulb",
+     "src": "pbr/nfinite_livingroom308_view009/relit_2.webp"
+    }
+   ]
+  },
+  {
+   "id": "captureapp_apartment_train420",
+   "label": "Apartment (real capture)",
+   "input": "pbr/captureapp_apartment_train420/input.webp",
+   "buffers": {
+    "albedo": "pbr/captureapp_apartment_train420/albedo.webp",
+    "roughness": "pbr/captureapp_apartment_train420/roughness.webp",
+    "metallic": "pbr/captureapp_apartment_train420/metallic.webp",
+    "normal": "pbr/captureapp_apartment_train420/normal.webp"
+   },
+   "relit": [
+    {
+     "label": "Afternoon",
+     "kind": "env",
+     "env": "pbr/env/kiara_6_afternoon.webp",
+     "src": "pbr/captureapp_apartment_train420/relit_0.webp"
+    },
+    {
+     "label": "Moonlight",
+     "kind": "env",
+     "env": "pbr/env/moonlit_golf.webp",
+     "src": "pbr/captureapp_apartment_train420/relit_1.webp"
+    },
+    {
+     "label": "Lamps",
+     "kind": "bulb",
+     "src": "pbr/captureapp_apartment_train420/relit_2.webp"
+    }
+   ]
+  }
+ ]
+}
