@@ -1,0 +1,48 @@
+---
+// Wraps a code block (default slot) and adds a copy-to-clipboard button in its top-right corner.
+import { Icon } from "astro-icon/components";
+---
+
+<div class="w-full" data-copy-code>
+  <div class="relative">
+  <slot />
+  <button
+    type="button"
+    class="copy-btn absolute top-2 right-2 flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium cursor-pointer text-zinc-600 dark:text-zinc-300 bg-white/80 dark:bg-zinc-900/60 border border-zinc-300 dark:border-zinc-600 hover:text-zinc-900 dark:hover:text-zinc-50 transition-colors"
+    aria-label="Copy to clipboard"
+  >
+    <Icon name="ri:file-copy-line" size={14} class="copy-icon" />
+    <Icon name="ri:check-line" size={14} class="done-icon hidden" />
+    <span class="copy-text">Copy</span>
+  </button>
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-copy-code]")) {
+    const btn = root.querySelector<HTMLButtonElement>(".copy-btn")!;
+    const text = btn.querySelector<HTMLElement>(".copy-text")!;
+    let timer: number | undefined;
+    btn.addEventListener("click", async () => {
+      const code = root.querySelector("pre")?.textContent ?? "";
+      try {
+        await navigator.clipboard.writeText(code.trimEnd());
+        text.textContent = "Copied";
+      } catch {
+        text.textContent = "Press Ctrl+C";
+        const range = document.createRange();
+        range.selectNodeContents(root.querySelector("pre")!);
+        getSelection()?.removeAllRanges();
+        getSelection()?.addRange(range);
+      }
+      btn.querySelector(".copy-icon")!.classList.add("hidden");
+      btn.querySelector(".done-icon")!.classList.remove("hidden");
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        text.textContent = "Copy";
+        btn.querySelector(".copy-icon")!.classList.remove("hidden");
+        btn.querySelector(".done-icon")!.classList.add("hidden");
+      }, 1500);
+    });
+  }
+</script>
