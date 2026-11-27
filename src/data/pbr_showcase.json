@@ -94,7 +94,7 @@
   },
   {
    "id": "captureapp_apartment_train420",
-   "label": "Apartment (real capture)",
+   "label": "Apartment",
    "input": "pbr/captureapp_apartment_train420/input.webp",
    "buffers": {
     "albedo": "pbr/captureapp_apartment_train420/albedo.webp",
@@ -124,7 +124,7 @@
   },
   {
    "id": "captureapp_fireplace_lounge_train342",
-   "label": "Fireplace lounge (real capture)",
+   "label": "Fireplace lounge",
    "input": "pbr/captureapp_fireplace_lounge_train342/input.webp",
    "buffers": {
     "albedo": "pbr/captureapp_fireplace_lounge_train342/albedo.webp",
