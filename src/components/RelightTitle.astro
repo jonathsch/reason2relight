@@ -242,7 +242,9 @@ const { text } = Astro.props;
         const rot = gx || gy ? Math.atan2(gy, gx) + Math.PI / 2 + (rand() - 0.5) * 0.5 : rand() * Math.PI;
         splats.push({
           x: px, y: py, sx: sy * (1.2 + rand() * 0.8), sy, rot, a: 1,
-          u: Math.min(1, Math.max(0, (px - x0) / xw)), n: Math.min(1, d / (0.8 * dMax)),
+          // colour code with per-splat jitter: neighbouring Gaussians differ, the left-to-right gradient stays
+          u: Math.min(1, Math.max(0, (px - x0) / xw + (rand() - 0.5) * 0.35)),
+          n: Math.min(1, 0.5 * Math.min(1, d / (0.8 * dMax)) + 0.5 * rand()),
         });
       }
     }
