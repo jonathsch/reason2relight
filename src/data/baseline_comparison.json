@@ -88,14 +88,14 @@
    }
   },
   {
-   "id": "captureapp_fireplace_lounge_train342_bulbs_context_lamps",
+   "id": "captureapp_fireplace_lounge_train280_envmap_moonlit_golf_az-30",
    "label": "Fireplace lounge",
-   "light": "Lamps",
+   "light": "Moonlight",
    "images": {
-    "ours": "cmp/captureapp_fireplace_lounge_train342_bulbs_context_lamps/ours.webp",
-    "eagpt": "cmp/captureapp_fireplace_lounge_train342_bulbs_context_lamps/eagpt.webp",
-    "gsir": "cmp/captureapp_fireplace_lounge_train342_bulbs_context_lamps/gsir.webp",
-    "gigs": "cmp/captureapp_fireplace_lounge_train342_bulbs_context_lamps/gigs.webp"
+    "ours": "cmp/captureapp_fireplace_lounge_train280_envmap_moonlit_golf_az-30/ours.webp",
+    "eagpt": "cmp/captureapp_fireplace_lounge_train280_envmap_moonlit_golf_az-30/eagpt.webp",
+    "gsir": "cmp/captureapp_fireplace_lounge_train280_envmap_moonlit_golf_az-30/gsir.webp",
+    "gigs": "cmp/captureapp_fireplace_lounge_train280_envmap_moonlit_golf_az-30/gigs.webp"
    }
   },
   {
