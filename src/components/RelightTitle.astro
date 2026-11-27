@@ -123,7 +123,7 @@ const { text } = Astro.props;
   const PAD = 0.35; // canvas margin around the text box, in em
   const TINTS = 48; // pre-tinted sprites from unlit grey to the warm highlight
 
-  // Gaussian footprint sprite, tinted: alpha follows exp(-r^2 / 2 sigma^2), cut at 3 sigma.
+  // Gaussian footprint sprite, tinted: alpha follows exp(-r^2 / 2 sigma^2), cut at 2 sigma.
   function sprite(rgb: [number, number, number]): HTMLCanvasElement {
     const n = 64;
     const c = document.createElement("canvas");
@@ -131,8 +131,9 @@ const { text } = Astro.props;
     const g = c.getContext("2d")!;
     const grad = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
     for (let i = 0; i <= 8; i++) {
-      const t = i / 8; // radius in units of 3 sigma
-      grad.addColorStop(t, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.exp(-0.5 * (3 * t) ** 2)})`);
+      const t = i / 8; // radius in units of 2 sigma; faded to 0 at the cut so splat borders stay smooth
+      const a = Math.exp(-0.5 * (2 * t) ** 2) * Math.min(1, (1 - t) * 4);
+      grad.addColorStop(t, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`);
     }
     g.fillStyle = grad;
     g.fillRect(0, 0, n, n);
@@ -184,32 +185,46 @@ const { text } = Astro.props;
     const base = pad + (lineH - (asc + desc)) / 2 + asc;
     g.fillText(title.dataset.text!, pad, base);
     const data = g.getImageData(0, 0, mask.width, mask.height).data;
-    const inside = (x: number, y: number) => {
-      const xi = Math.round(x), yi = Math.round(y);
-      return xi >= 0 && yi >= 0 && xi < mask.width && yi < mask.height && data[(yi * mask.width + xi) * 4 + 3] > 128;
-    };
+    const mw = mask.width, mh = mask.height;
 
+    // Distance (px) from every inside pixel to the glyph edge: two-pass chamfer transform (3-4 weights / 3).
+    const D = new Float32Array(mw * mh);
+    for (let k = 0; k < mw * mh; k++) D[k] = data[k * 4 + 3] > 128 ? 1e6 : 0;
+    const at = (x: number, y: number) => (x < 0 || y < 0 || x >= mw || y >= mh ? 0 : D[y * mw + x]);
+    for (let y = 0; y < mh; y++)
+      for (let x = 0; x < mw; x++) {
+        const k = y * mw + x;
+        if (D[k]) D[k] = Math.min(D[k], at(x - 1, y) + 1, at(x, y - 1) + 1, at(x - 1, y - 1) + 1.414, at(x + 1, y - 1) + 1.414);
+      }
+    for (let y = mh - 1; y >= 0; y--)
+      for (let x = mw - 1; x >= 0; x--) {
+        const k = y * mw + x;
+        if (D[k]) D[k] = Math.min(D[k], at(x + 1, y) + 1, at(x, y + 1) + 1, at(x + 1, y + 1) + 1.414, at(x - 1, y + 1) + 1.414);
+      }
+
+    // Splat size follows the distance to the edge: large Gaussians in the stroke interiors (visible as Gaussians),
+    // small ones along the outline (crisp, readable edges). Each is stretched along the stroke (perpendicular to the
+    // distance gradient) and kept with a probability that falls with its area, so big splats are sparse.
     const rand = rng(7);
     const splats: Splat[] = [];
-    const step = Math.max(1.5, fontPx / 30); // sample spacing ~ stroke width / 5
-    for (let y = 0; y < mask.height; y += step) {
-      for (let x = 0; x < mask.width; x += step) {
-        const px = x + (rand() - 0.5) * step, py = y + (rand() - 0.5) * step;
-        if (!inside(px, py)) continue;
-        const size = step * (0.45 + rand() * 0.4); // sigma below the sample spacing: glyph edges stay readable
-        const aspect = 1 + rand() * 1.2; // anisotropic, as fitted Gaussians are, but never needle-thin
+    const step = Math.max(1, fontPx / 48);
+    const sMin = Math.max(0.6, fontPx / 110), sMax = fontPx / 15;
+    for (let y = 0; y < mh; y += step) {
+      for (let x = 0; x < mw; x += step) {
+        const px = Math.round(x + (rand() - 0.5) * step), py = Math.round(y + (rand() - 0.5) * step);
+        const d = at(px, py);
+        if (d <= 0) continue;
+        const sy = Math.min(sMax, Math.max(sMin, 0.42 * d)) * (0.85 + rand() * 0.3); // 2 sigma ~ distance to the edge
+        if (rand() > Math.min(1, (0.3 * step * step) / (sy * sy))) continue; // ~4-6 splats over any point
+        const gx = at(px + 1, py) - at(px - 1, py), gy = at(px, py + 1) - at(px, py - 1);
+        const rot = gx || gy ? Math.atan2(gy, gx) + Math.PI / 2 + (rand() - 0.5) * 0.5 : rand() * Math.PI;
         splats.push({
-          x: px, y: py, sx: size * aspect, sy: size, rot: rand() * Math.PI,
-          a: 0.7 + rand() * 0.25, base: 0.1 + rand() * 0.2, shine: 0.7 + rand() * 0.6,
+          x: px, y: py, sx: sy * (1.3 + rand() * 1.1), sy, rot,
+          a: 0.85 + rand() * 0.15, base: rand() * 0.5, shine: 0.6 + rand() * 0.8, // varied tones: single splats stay visible
         });
       }
     }
-    // A few larger, fainter splats inside the glyphs, as in a coarse Gaussian scene.
-    for (let i = 0; i < splats.length / 12; i++) {
-      const s = splats[Math.floor(rand() * splats.length)];
-      splats.push({ ...s, sx: s.sx * 2.6, sy: s.sy * 2.6, rot: rand() * Math.PI, a: 0.1 + rand() * 0.1 });
-    }
-    splats.sort((p, q) => q.sx * q.sy - p.sx * p.sy); // large and faint first, small and crisp on top
+    splats.sort((p, q) => q.sx * q.sy - p.sx * p.sy); // large interior splats first, small edge splats on top
     return splats;
   }
 
@@ -242,7 +257,7 @@ const { text } = Astro.props;
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         g.translate(s.x, s.y);
         g.rotate(s.rot);
-        g.scale(s.sx / 10.7, s.sy / 10.7); // sprite radius 32 px = 3 sigma -> sigma 10.7 px; scale to sigma = size
+        g.scale(s.sx / 16, s.sy / 16); // sprite radius 32 px = 2 sigma -> sigma 16 px; scale to sigma = size
         g.drawImage(sprites[Math.round(lit(s) * (TINTS - 1))], -32, -32);
       }
       return c;
