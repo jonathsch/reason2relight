@@ -63,31 +63,53 @@
    }
   },
   {
-   "id": "scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light",
-   "label": "Kitchen (real capture)",
-   "light": "Lamps",
+   "id": "nfinite_livingroom308_view009_envmap_kiara_6_afternoon_azp35",
+   "label": "Living room",
+   "light": "Afternoon",
    "images": {
-    "ours": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/ours.webp",
-    "fipt": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/fipt.webp",
-    "iris": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/iris.webp",
-    "iif": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/iif.webp",
-    "eagpt": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/eagpt.webp",
-    "gsir": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/gsir.webp",
-    "gigs": "cmp/scannetpp_kitchen2a1b555966_train2360_bulbs_K6_picture_light/gigs.webp"
+    "ours": "cmp/nfinite_livingroom308_view009_envmap_kiara_6_afternoon_azp35/ours.webp",
+    "fipt": "cmp/nfinite_livingroom308_view009_envmap_kiara_6_afternoon_azp35/fipt.webp",
+    "iris": "cmp/nfinite_livingroom308_view009_envmap_kiara_6_afternoon_azp35/iris.webp",
+    "iif": "cmp/nfinite_livingroom308_view009_envmap_kiara_6_afternoon_azp35/iif.webp",
+    "eagpt": "cmp/nfinite_livingroom308_view009_envmap_kiara_6_afternoon_azp35/eagpt.webp",
+    "gsir": "cmp/nfinite_livingroom308_view009_envmap_kiara_6_afternoon_azp35/gsir.webp",
+    "gigs": "cmp/nfinite_livingroom308_view009_envmap_kiara_6_afternoon_azp35/gigs.webp"
    }
   },
   {
-   "id": "scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K",
-   "label": "Bathroom (real capture)",
+   "id": "captureapp_apartment_train420_envmap_kiara_6_afternoon_azp30",
+   "label": "Apartment",
+   "light": "Afternoon",
+   "images": {
+    "ours": "cmp/captureapp_apartment_train420_envmap_kiara_6_afternoon_azp30/ours.webp",
+    "eagpt": "cmp/captureapp_apartment_train420_envmap_kiara_6_afternoon_azp30/eagpt.webp",
+    "gsir": "cmp/captureapp_apartment_train420_envmap_kiara_6_afternoon_azp30/gsir.webp",
+    "gigs": "cmp/captureapp_apartment_train420_envmap_kiara_6_afternoon_azp30/gigs.webp"
+   }
+  },
+  {
+   "id": "captureapp_fireplace_lounge_train342_bulbs_context_lamps",
+   "label": "Fireplace lounge",
    "light": "Lamps",
    "images": {
-    "ours": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/ours.webp",
-    "fipt": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/fipt.webp",
-    "iris": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/iris.webp",
-    "iif": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/iif.webp",
-    "eagpt": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/eagpt.webp",
-    "gsir": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/gsir.webp",
-    "gigs": "cmp/scannetpp_bathroome7af285f7d_train741_bulbs_mirror_bar_3000K/gigs.webp"
+    "ours": "cmp/captureapp_fireplace_lounge_train342_bulbs_context_lamps/ours.webp",
+    "eagpt": "cmp/captureapp_fireplace_lounge_train342_bulbs_context_lamps/eagpt.webp",
+    "gsir": "cmp/captureapp_fireplace_lounge_train342_bulbs_context_lamps/gsir.webp",
+    "gigs": "cmp/captureapp_fireplace_lounge_train342_bulbs_context_lamps/gigs.webp"
+   }
+  },
+  {
+   "id": "scannetpp_kitchen2a1b555966_train2160_bulbs_P4_lamps_bars",
+   "label": "ScanNet++ kitchen",
+   "light": "Lamps",
+   "images": {
+    "ours": "cmp/scannetpp_kitchen2a1b555966_train2160_bulbs_P4_lamps_bars/ours.webp",
+    "fipt": "cmp/scannetpp_kitchen2a1b555966_train2160_bulbs_P4_lamps_bars/fipt.webp",
+    "iris": "cmp/scannetpp_kitchen2a1b555966_train2160_bulbs_P4_lamps_bars/iris.webp",
+    "iif": "cmp/scannetpp_kitchen2a1b555966_train2160_bulbs_P4_lamps_bars/iif.webp",
+    "eagpt": "cmp/scannetpp_kitchen2a1b555966_train2160_bulbs_P4_lamps_bars/eagpt.webp",
+    "gsir": "cmp/scannetpp_kitchen2a1b555966_train2160_bulbs_P4_lamps_bars/gsir.webp",
+    "gigs": "cmp/scannetpp_kitchen2a1b555966_train2160_bulbs_P4_lamps_bars/gigs.webp"
    }
   }
  ]

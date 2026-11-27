@@ -12,7 +12,8 @@ const groups = [...new Set(data.baselines.map((b) => b.group))];
 
 const btn =
   "cmp-btn rounded-full px-3.5 py-1.5 text-sm font-medium border border-zinc-300 dark:border-zinc-700 " +
-  "bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors cursor-pointer";
+  "bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors cursor-pointer " +
+  "disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white dark:disabled:hover:bg-zinc-800";
 const bracket = "h-2 border-x-2 border-b-2 rounded-b-md border-amber-500/70";
 const groupLabel = "text-xs font-semibold uppercase tracking-wide text-amber-600 dark:text-amber-400 text-center";
 const badge = "absolute bottom-3 rounded-md bg-black/65 px-2 py-0.5 text-sm font-medium text-white pointer-events-none";
@@ -28,6 +29,7 @@ const badge = "absolute bottom-3 rounded-md bg-black/65 px-2 py-0.5 text-sm font
           role="tab"
           class="cmp-scene group flex flex-col items-center gap-1 cursor-pointer"
           data-scene={i}
+          data-has={Object.keys(s.images).join(" ")}
           aria-selected={i === 0 ? "true" : "false"}
         >
           <img
@@ -82,9 +84,9 @@ const badge = "absolute bottom-3 rounded-md bg-black/65 px-2 py-0.5 text-sm font
     {
       data.scenes.map((s, i) => (
         <div class="cmp-scene-imgs absolute inset-0" data-panel={i} hidden={i !== 0}>
-          {data.baselines.map((b) => (
+          {data.baselines.filter((b) => b.key in s.images).map((b) => (
             <img
-              src={withBase(s.images[b.key as keyof typeof s.images])}
+              src={withBase((s.images as Record<string, string>)[b.key])}
               alt={`${s.label}, ${s.light}: ${b.label}`}
               loading="lazy"
               draggable="false"
@@ -176,12 +178,22 @@ const badge = "absolute bottom-3 rounded-md bg-black/65 px-2 py-0.5 text-sm font
         baseline = b.dataset.baseline!;
         showBaseline();
       });
-    for (const tab of tabs)
-      tab.addEventListener("click", () => {
-        for (const t of tabs) t.setAttribute("aria-selected", String(t === tab));
-        for (const p of panels) p.hidden = p.dataset.panel !== tab.dataset.scene;
-      });
+    // Scenes without some baselines (capture-app: no mesh-based runs) disable those buttons; if the selected
+    // baseline is missing, switch to the first one the scene has.
+    const selectScene = (tab: HTMLButtonElement) => {
+      for (const t of tabs) t.setAttribute("aria-selected", String(t === tab));
+      for (const p of panels) p.hidden = p.dataset.panel !== tab.dataset.scene;
+      const has = new Set(tab.dataset.has!.split(" "));
+      for (const b of buttons) {
+        b.disabled = !has.has(b.dataset.baseline!);
+        b.title = b.disabled ? "Not available for this scene" : "";
+      }
+      if (!has.has(baseline)) baseline = buttons.find((b) => !b.disabled)!.dataset.baseline!;
+      showBaseline();
+    };
+    for (const tab of tabs) tab.addEventListener("click", () => selectScene(tab));
 
+    selectScene(tabs[0]);
     setPos(50);
   }
 </script>
