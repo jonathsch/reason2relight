@@ -6,6 +6,8 @@ export interface LinkEntry {
   url: string;
   /** Iconify name, e.g. "ri:github-line" or "simple-icons:arxiv". */
   icon?: string;
+  /** Render as a greyed-out, non-clickable pill (e.g. "Code (coming soon)"). */
+  disabled?: boolean;
 }
 
 interface Props {
@@ -17,14 +19,24 @@ const { links } = Astro.props;
 
 <div class="flex flex-row flex-wrap justify-center gap-2.5">
   {
-    links.map((link) => (
-      <a
-        href={link.url}
-        class="flex flex-row items-center gap-1.5 rounded-full bg-zinc-100 !text-zinc-900 px-4 py-1.5 text-base font-medium hover:bg-white hover:no-underline"
-      >
-        {link.icon && <Icon name={link.icon} size={16} />}
-        <span>{link.name}</span>
-      </a>
-    ))
+    links.map((link) =>
+      link.disabled ? (
+        <span
+          aria-disabled="true"
+          class="flex flex-row items-center gap-1.5 rounded-full bg-zinc-100 !text-zinc-900 px-4 py-1.5 text-base font-medium opacity-50 cursor-not-allowed select-none"
+        >
+          {link.icon && <Icon name={link.icon} size={16} />}
+          <span>{link.name}</span>
+        </span>
+      ) : (
+        <a
+          href={link.url}
+          class="flex flex-row items-center gap-1.5 rounded-full bg-zinc-100 !text-zinc-900 px-4 py-1.5 text-base font-medium hover:bg-white hover:no-underline"
+        >
+          {link.icon && <Icon name={link.icon} size={16} />}
+          <span>{link.name}</span>
+        </a>
+      ),
+    )
   }
 </div>
