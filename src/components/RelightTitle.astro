@@ -1,8 +1,11 @@
 ---
 import "@fontsource/inter-tight/700.css";
 
-// Title text lit by a moving "point light": a warm highlight drifts across the letters on its
-// own and follows the pointer while it is over the header. Unlit letters stay light grey (readable on the dark header).
+// Title made of Gaussian splats and lit by a moving "point light": the glyphs are sampled into a few thousand soft,
+// anisotropic Gaussians (as a Gaussian scene would represent them), drawn on a canvas over the text. A warm light
+// drifts across them on its own and follows the pointer while it is over the header; unlit splats stay light grey.
+// The light position is the CSS custom properties --lx / --ly (animated by CSS, set by the pointer script), so the
+// plain gradient text underneath stays a working fallback (no JS, no canvas) and keeps the layout and accessibility.
 interface Props {
   text: string;
 }
@@ -10,7 +13,7 @@ interface Props {
 const { text } = Astro.props;
 ---
 
-<span class="relight-title" data-text={text}>{text}</span>
+<span class="relight-title" data-text={text}>{text}<canvas class="relight-splats" aria-hidden="true"></canvas></span>
 
 <style>
   @property --lx {
@@ -53,7 +56,7 @@ const { text } = Astro.props;
     animation: relight-sweep 7s ease-in-out infinite alternate;
   }
 
-  /* Bloom: a blurred copy of the lit text, screen-blended on top so it only adds light. */
+  /* Fallback bloom (text mode only): a blurred copy of the lit text, screen-blended on top. */
   .relight-title::after {
     content: attr(data-text);
     position: absolute;
@@ -66,6 +69,22 @@ const { text } = Astro.props;
     filter: blur(18px);
     opacity: 0.55;
     pointer-events: none;
+  }
+
+  /* Splat mode: the canvas (larger than the text box, so splats and glow can spill) replaces the gradient text. */
+  .relight-splats {
+    position: absolute;
+    pointer-events: none;
+    display: none;
+  }
+  .relight-title.has-splats {
+    background-image: none;
+  }
+  .relight-title.has-splats::after {
+    display: none;
+  }
+  .relight-title.has-splats .relight-splats {
+    display: block;
   }
 
   /* Pointer control: inline --lx/--ly from the script (a running animation would override them). */
@@ -99,8 +118,181 @@ const { text } = Astro.props;
 </style>
 
 <script>
-  // While the pointer is over the header, put the light where the pointer is.
+  type Splat = { x: number; y: number; sx: number; sy: number; rot: number; a: number; base: number; shine: number };
+
+  const PAD = 0.35; // canvas margin around the text box, in em
+  const TINTS = 48; // pre-tinted sprites from unlit grey to the warm highlight
+
+  // Gaussian footprint sprite, tinted: alpha follows exp(-r^2 / 2 sigma^2), cut at 3 sigma.
+  function sprite(rgb: [number, number, number]): HTMLCanvasElement {
+    const n = 64;
+    const c = document.createElement("canvas");
+    c.width = c.height = n;
+    const g = c.getContext("2d")!;
+    const grad = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8; // radius in units of 3 sigma
+      grad.addColorStop(t, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.exp(-0.5 * (3 * t) ** 2)})`);
+    }
+    g.fillStyle = grad;
+    g.fillRect(0, 0, n, n);
+    return c;
+  }
+
+  // Light ramp: unlit grey -> light grey -> amber -> warm white (same stops as the CSS gradient).
+  const STOPS: [number, [number, number, number]][] = [
+    [0, [161, 161, 170]],
+    [0.35, [212, 212, 216]],
+    [0.65, [245, 184, 106]],
+    [0.85, [255, 241, 207]],
+    [1, [255, 255, 255]],
+  ];
+  function ramp(t: number): [number, number, number] {
+    for (let i = 1; i < STOPS.length; i++) {
+      const [t1, c1] = STOPS[i];
+      const [t0, c0] = STOPS[i - 1];
+      if (t <= t1) {
+        const u = (t - t0) / (t1 - t0);
+        return [0, 1, 2].map((k) => Math.round(c0[k] + u * (c1[k] - c0[k]))) as [number, number, number];
+      }
+    }
+    return STOPS[STOPS.length - 1][1];
+  }
+  const sprites = Array.from({ length: TINTS }, (_, i) => sprite(ramp(i / (TINTS - 1))));
+
+  // Deterministic random numbers, so the splats do not change between loads.
+  function rng(seed: number) {
+    return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+  }
+
+  function sampleSplats(title: HTMLElement, w: number, h: number, pad: number): Splat[] {
+    const cs = getComputedStyle(title);
+    const fontPx = parseFloat(cs.fontSize);
+    const mask = document.createElement("canvas");
+    mask.width = Math.ceil(w);
+    mask.height = Math.ceil(h);
+    const g = mask.getContext("2d", { willReadFrequently: true })!;
+    g.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = cs.letterSpacing;
+    g.textBaseline = "alphabetic";
+    g.fillStyle = "#fff";
+    // Baseline as in the DOM: the text box top + the font's ascent within the line box.
+    const m = g.measureText(title.dataset.text!);
+    const lineH = parseFloat(cs.lineHeight) || fontPx;
+    const asc = m.fontBoundingBoxAscent ?? fontPx * 0.8;
+    const desc = m.fontBoundingBoxDescent ?? fontPx * 0.2;
+    const base = pad + (lineH - (asc + desc)) / 2 + asc;
+    g.fillText(title.dataset.text!, pad, base);
+    const data = g.getImageData(0, 0, mask.width, mask.height).data;
+    const inside = (x: number, y: number) => {
+      const xi = Math.round(x), yi = Math.round(y);
+      return xi >= 0 && yi >= 0 && xi < mask.width && yi < mask.height && data[(yi * mask.width + xi) * 4 + 3] > 128;
+    };
+
+    const rand = rng(7);
+    const splats: Splat[] = [];
+    const step = Math.max(1.5, fontPx / 30); // sample spacing ~ stroke width / 5
+    for (let y = 0; y < mask.height; y += step) {
+      for (let x = 0; x < mask.width; x += step) {
+        const px = x + (rand() - 0.5) * step, py = y + (rand() - 0.5) * step;
+        if (!inside(px, py)) continue;
+        const size = step * (0.45 + rand() * 0.4); // sigma below the sample spacing: glyph edges stay readable
+        const aspect = 1 + rand() * 1.2; // anisotropic, as fitted Gaussians are, but never needle-thin
+        splats.push({
+          x: px, y: py, sx: size * aspect, sy: size, rot: rand() * Math.PI,
+          a: 0.7 + rand() * 0.25, base: 0.1 + rand() * 0.2, shine: 0.7 + rand() * 0.6,
+        });
+      }
+    }
+    // A few larger, fainter splats inside the glyphs, as in a coarse Gaussian scene.
+    for (let i = 0; i < splats.length / 12; i++) {
+      const s = splats[Math.floor(rand() * splats.length)];
+      splats.push({ ...s, sx: s.sx * 2.6, sy: s.sy * 2.6, rot: rand() * Math.PI, a: 0.1 + rand() * 0.1 });
+    }
+    splats.sort((p, q) => q.sx * q.sy - p.sx * p.sy); // large and faint first, small and crisp on top
+    return splats;
+  }
+
+  // Three pre-rendered layers of the same splats: unlit grey, lit amber, lit warm white. Per frame only the two lit
+  // layers are masked with Gaussian falloffs around the light and laid over the unlit one (a few image draws instead
+  // of one draw per splat).
+  const LAYERS: { lit: (s: Splat) => number; sigma: number }[] = [
+    { lit: (s) => s.base, sigma: 0 },
+    { lit: (s) => 0.52 + 0.1 * s.shine, sigma: 1.0 }, // amber band of the ramp
+    { lit: (s) => Math.min(1, 0.8 + 0.15 * s.shine), sigma: 0.45 }, // warm white core
+  ];
+
   for (const title of document.querySelectorAll<HTMLElement>(".relight-title")) {
+    const canvas = title.querySelector<HTMLCanvasElement>(".relight-splats")!;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) continue;
+    let layers: HTMLCanvasElement[] = [];
+    const tmp = document.createElement("canvas");
+    const tctx = tmp.getContext("2d")!;
+    let W = 0, H = 0, pad = 0, dpr = 1;
+    let visible = true;
+
+    const renderLayer = (splats: Splat[], lit: (s: Splat) => number) => {
+      const c = document.createElement("canvas");
+      c.width = canvas.width;
+      c.height = canvas.height;
+      const g = c.getContext("2d")!;
+      for (const s of splats) {
+        g.globalAlpha = s.a;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.translate(s.x, s.y);
+        g.rotate(s.rot);
+        g.scale(s.sx / 10.7, s.sy / 10.7); // sprite radius 32 px = 3 sigma -> sigma 10.7 px; scale to sigma = size
+        g.drawImage(sprites[Math.round(lit(s) * (TINTS - 1))], -32, -32);
+      }
+      return c;
+    };
+
+    const layout = () => {
+      const r = title.getBoundingClientRect();
+      pad = parseFloat(getComputedStyle(title).fontSize) * PAD;
+      W = r.width + 2 * pad;
+      H = r.height + 2 * pad;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = tmp.width = Math.round(W * dpr);
+      canvas.height = tmp.height = Math.round(H * dpr);
+      Object.assign(canvas.style, { left: `${-pad}px`, top: `${-pad}px`, width: `${W}px`, height: `${H}px` });
+      const splats = sampleSplats(title, W, H, pad);
+      layers = LAYERS.map((l) => renderLayer(splats, l.lit));
+      title.classList.add("has-splats");
+    };
+
+    const draw = () => {
+      if (visible && layers.length) {
+        const cs = getComputedStyle(title);
+        const r = title.getBoundingClientRect();
+        const lx = (pad + (parseFloat(cs.getPropertyValue("--lx")) / 100) * r.width) * dpr;
+        const ly = (pad + (parseFloat(cs.getPropertyValue("--ly")) / 100) * r.height) * dpr;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(layers[0], 0, 0);
+        for (let k = 1; k < layers.length; k++) {
+          const sigma = LAYERS[k].sigma * r.height * dpr;
+          tctx.globalCompositeOperation = "copy";
+          tctx.drawImage(layers[k], 0, 0);
+          tctx.globalCompositeOperation = "destination-in";
+          const g = tctx.createRadialGradient(lx, ly, 0, lx, ly, 3 * sigma);
+          for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, `rgba(0,0,0,${Math.exp(-0.5 * (3 * i / 6) ** 2)})`);
+          tctx.fillStyle = g;
+          tctx.fillRect(0, 0, tmp.width, tmp.height);
+          ctx.drawImage(tmp, 0, 0);
+        }
+      }
+      requestAnimationFrame(draw);
+    };
+
+    document.fonts.ready.then(() => {
+      layout();
+      new ResizeObserver(layout).observe(title);
+      new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(title);
+      requestAnimationFrame(draw);
+    });
+
+    // While the pointer is over the header, put the light where the pointer is.
     const area = title.closest("header") ?? title;
     area.addEventListener("pointermove", (e) => {
       const r = title.getBoundingClientRect();
