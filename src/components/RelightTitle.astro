@@ -4,8 +4,8 @@ import "@fontsource/inter-tight/700-italic.css";
 
 // Title made of Gaussian splats and lit by a moving "point light": the glyphs are sampled into a few thousand
 // anisotropic Gaussians (as a Gaussian scene would represent them), drawn on a canvas over the text as shaded
-// ellipsoids in the video's Gaussian colour code. A warm light drifts across them on its own and follows the pointer
-// while it is over the header; unlit splats stay dim.
+// ellipsoids coloured by title part (Reason cool, 2 white, Relight warm). A warm light drifts across them on its own
+// and follows the pointer while it is over the header; unlit splats stay dim.
 // The light position is the CSS custom properties --lx / --ly (animated by CSS, set by the pointer script), so the
 // plain gradient text underneath stays a working fallback (no JS, no canvas) and keeps the layout and accessibility.
 interface Props {
@@ -121,20 +121,22 @@ const { text } = Astro.props;
 </style>
 
 <script>
-  type Splat = { x: number; y: number; sx: number; sy: number; rot: number; a: number; u: number; n: number };
+  type Splat = { x: number; y: number; sx: number; sy: number; rot: number; a: number; p: number; t: number };
 
   const PAD = 0.35; // canvas margin around the text box, in em
-  const U_BINS = 32; // colour bins along the title (left green -> right red)
-  const N_BINS = 6; // colour bins for "nearness" (stroke interior -> more blue)
+  const T_BINS = 12; // colour bins within each part's palette
   const SPR = 48; // sprite size, px; its radius is 2 sigma
 
-  // Splat colour as in the video's Gaussian visuals (tools/render_scene_flythrough.py): red = position along the
-  // title, green = 1 - that, blue = nearness (here: depth into the stroke, as if the strokes were tubes), normalised
-  // to its max channel and lifted to pastel.
-  function splatColor(u: number, n: number): [number, number, number] {
-    const c = [u, 1 - u, 0.15 + 0.7 * n];
-    const m = Math.max(...c, 1e-6);
-    return c.map((v) => 0.9 * (v / m) + 0.1) as [number, number, number];
+  // Splat colour by the part of the title it belongs to: "Reason" cool (cyan -> blue, the VLM's reasoning), the "2"
+  // neutral white, "Relight" warm (amber -> orange, the light). Each splat takes a random point of its part's range.
+  const PALETTES: [number, number, number][][] = [
+    [[90, 205, 255], [150, 150, 255]],
+    [[225, 225, 232], [255, 255, 255]],
+    [[255, 205, 95], [255, 135, 65]],
+  ];
+  function splatColor(p: number, t: number): [number, number, number] {
+    const [a, b] = PALETTES[p];
+    return [0, 1, 2].map((k) => (a[k] + t * (b[k] - a[k])) / 255) as [number, number, number];
   }
 
   // Each splat is drawn as a shaded ellipsoid, as in the video (head light + upper-left key light + a small specular
@@ -148,15 +150,15 @@ const { text } = Astro.props;
     { gain: 1.08, warm: 0.4, spec: 0.45 },
   ];
   const cache = new Map<string, HTMLCanvasElement>();
-  function sprite(ui: number, ni: number, level: number): HTMLCanvasElement {
-    const key = `${ui}/${ni}/${level}`;
+  function sprite(pi: number, ti: number, level: number): HTMLCanvasElement {
+    const key = `${pi}/${ti}/${level}`;
     let c = cache.get(key);
     if (c) return c;
     c = document.createElement("canvas");
     c.width = c.height = SPR;
     const g = c.getContext("2d")!;
     const img = g.createImageData(SPR, SPR);
-    const col = splatColor(ui / (U_BINS - 1), ni / (N_BINS - 1));
+    const col = splatColor(pi, ti / (T_BINS - 1));
     const L = LEVELS[level];
     for (let j = 0; j < SPR; j++)
       for (let i = 0; i < SPR; i++) {
@@ -220,9 +222,28 @@ const { text } = Astro.props;
         if (D[k]) D[k] = Math.min(D[k], at(x + 1, y) + 1, at(x, y + 1) + 1, at(x + 1, y + 1) + 1.414, at(x - 1, y + 1) + 1.414);
       }
 
-    let dMax = 0;
-    for (let k = 0; k < mw * mh; k++) dMax = Math.max(dMax, D[k]);
-    const x0 = pad, xw = Math.max(1, mw - 2 * pad);
+    // Part of the title each pixel belongs to ("Reason" | "2" | "Relight": split around the first digit): every part is
+    // drawn alone at its offset in the full string and labels the pixels it covers (exact under italic and tight
+    // spacing); pixels no part covers (kerning differences) take the part whose mask is nearest along the row.
+    const text = title.dataset.text!;
+    const split = text.match(/^(\D*)(\d+)(.*)$/);
+    const parts = split ? [split[1], split[2], split[3]] : [text];
+    const P = new Int8Array(mw * mh).fill(-1);
+    let off = 0;
+    parts.forEach((t, k) => {
+      g.clearRect(0, 0, mw, mh);
+      g.fillText(t, pad + off, base);
+      const pd = g.getImageData(0, 0, mw, mh).data;
+      for (let i = 0; i < mw * mh; i++) if (pd[i * 4 + 3] > 64) P[i] = k;
+      off = g.measureText(parts.slice(0, k + 1).join("")).width;
+    });
+    const part = (x: number, y: number) => {
+      for (let r = 0; r < mw; r++) {
+        const a = P[y * mw + Math.min(mw - 1, x + r)], b = P[y * mw + Math.max(0, x - r)];
+        if (a >= 0 || b >= 0) return Math.max(0, a >= 0 ? a : b) + (parts.length === 1 ? 2 : 0);
+      }
+      return parts.length === 1 ? 2 : 0;
+    };
 
     // Splat size follows the distance to the edge: large Gaussians in the stroke interiors (visible as Gaussians),
     // small ones along the outline (crisp, readable edges). Each is stretched along the stroke (perpendicular to the
@@ -242,9 +263,7 @@ const { text } = Astro.props;
         const rot = gx || gy ? Math.atan2(gy, gx) + Math.PI / 2 + (rand() - 0.5) * 0.5 : rand() * Math.PI;
         splats.push({
           x: px, y: py, sx: sy * (1.2 + rand() * 0.8), sy, rot, a: 1,
-          // colour code with per-splat jitter: neighbouring Gaussians differ, the left-to-right gradient stays
-          u: Math.min(1, Math.max(0, (px - x0) / xw + (rand() - 0.5) * 0.35)),
-          n: Math.min(1, 0.5 * Math.min(1, d / (0.8 * dMax)) + 0.5 * rand()),
+          p: part(px, py), t: rand(), // part palette, random point within it: neighbouring Gaussians differ
         });
       }
     }
@@ -278,7 +297,7 @@ const { text } = Astro.props;
         g.translate(s.x, s.y);
         g.rotate(s.rot);
         g.scale(s.sx / (SPR / 4), s.sy / (SPR / 4)); // sprite radius = 2 sigma; scale to sigma = size
-        g.drawImage(sprite(Math.round(s.u * (U_BINS - 1)), Math.round(s.n * (N_BINS - 1)), level), -SPR / 2, -SPR / 2);
+        g.drawImage(sprite(s.p, Math.round(s.t * (T_BINS - 1)), level), -SPR / 2, -SPR / 2);
       }
       return c;
     };
