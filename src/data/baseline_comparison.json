@@ -90,7 +90,7 @@
   {
    "id": "captureapp_fireplace_lounge_train280_envmap_moonlit_golf_az-30",
    "label": "Fireplace lounge",
-   "light": "Moonlight",
+   "light": "Midday",
    "images": {
     "ours": "cmp/captureapp_fireplace_lounge_train280_envmap_moonlit_golf_az-30/ours.webp",
     "eagpt": "cmp/captureapp_fireplace_lounge_train280_envmap_moonlit_golf_az-30/eagpt.webp",

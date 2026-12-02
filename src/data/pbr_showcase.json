@@ -50,7 +50,7 @@
      "src": "pbr/nfinite_bathroom495_view003/relit_0.webp"
     },
     {
-     "label": "Moonlight",
+     "label": "Midday",
      "kind": "env",
      "env": "pbr/env/moonlit_golf.webp",
      "src": "pbr/nfinite_bathroom495_view003/relit_1.webp"
@@ -110,7 +110,7 @@
      "src": "pbr/captureapp_apartment_train420/relit_0.webp"
     },
     {
-     "label": "Moonlight",
+     "label": "Midday",
      "kind": "env",
      "env": "pbr/env/moonlit_golf.webp",
      "src": "pbr/captureapp_apartment_train420/relit_1.webp"
@@ -145,7 +145,7 @@
      "src": "pbr/captureapp_fireplace_lounge_train342/relit_1.webp"
     },
     {
-     "label": "Moonlight",
+     "label": "Midday",
      "kind": "env",
      "env": "pbr/env/moonlit_golf.webp",
      "src": "pbr/captureapp_fireplace_lounge_train342/relit_2.webp"
